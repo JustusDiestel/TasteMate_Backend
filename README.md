@@ -32,7 +32,11 @@
         - ➕ → Python  
           ![img.png](images/img.png)
 
-2. **Starten:** ▶️  
+2. **Docker compose für DB/Redis starten**
+   - Docker muss laufen
+   - [docker-compose-db.yaml](docker-compose-db.yml) ausführen
+
+3. **Starten:** ▶️  
    → App läuft unter: http://127.0.0.1:8000  
    → Docs: http://127.0.0.1:8000/docs
 

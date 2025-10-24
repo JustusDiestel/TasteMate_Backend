@@ -1,11 +1,13 @@
 from contextlib import asynccontextmanager
 from typing import Any, AsyncGenerator
 
+import redis.asyncio as aioredis
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.openapi.utils import get_openapi
 
-from app.dependencies import PROJECT_NAME, FRONTEND_URL, get_logger
+from app.database.models import create_all_tables
+from app.dependencies import PROJECT_NAME, FRONTEND_URL, get_logger, REDIS_PASSWORD, REDIS_URL
 
 
 def custom_openapi() -> dict[str, Any]:
@@ -36,9 +38,21 @@ async def lifespan(app: FastAPI) -> AsyncGenerator[None, Any]:
     # Setup
     lifespan_logger.info("Started lifespan")
 
-    # Run app
-    yield
-    # Teardown
+    # ── Startup ─────────────────────────
+    app.state.redis = aioredis.from_url(
+        REDIS_URL,
+        db=0,
+        decode_responses=True,
+        password=REDIS_PASSWORD,
+    )
+    lifespan_logger.info("Redis connected")
+
+    yield  # App runs here
+    # ── Shutdown ────────────────────────
+
+    if app.state.redis:
+        await app.state.redis.aclose()
+        lifespan_logger.info("Redis connection closed")
 
 
 # INIT APP
@@ -57,3 +71,5 @@ app.add_middleware(
 )
 
 app.openapi = custom_openapi  # type: ignore[method-assign]
+
+create_all_tables()
