@@ -21,7 +21,7 @@ typecheck:
 
 # 🧪 Tests
 test:
-	$(PYTHON) -m pytest -v --disable-warnings
+	$(PYTHON) -m pytest -v
 
 # ✅ Run all checks (used before commits)
 check: lint typecheck test
@@ -35,3 +35,12 @@ clean:
 	find . -type d -name "__pycache__" -exec rm -r {} +
 	find . -type d -name ".pytest_cache" -exec rm -r {} +
 	rm -rf .mypy_cache .coverage coverage.xml
+
+# db migrate to new version
+migrate:
+	alembic upgrade head
+
+# db generate new revision
+revision:
+	alembic revision --autogenerate -m "$(name)"
+

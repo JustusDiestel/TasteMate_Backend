@@ -7,6 +7,18 @@ image: python:3.13-slim
 variables:
   PIP_CACHE_DIR: "$CI_PROJECT_DIR/.cache/pip"
   COVERAGE_FILE: ".coverage"
+  DATABASE_URL: "postgresql+psycopg2://postgres:password@postgres:5432/tastemate_test"
+  REDIS_URL: "redis://:password@redis:6379/0"
+  POSTGRES_USER: postgres
+  POSTGRES_PASSWORD: password
+  POSTGRES_DB: tastemate_test
+
+services:
+  - name: postgres:15-alpine
+    alias: db
+  - name: redis:6.2-alpine
+    alias: redis
+    command: ["redis-server", "--save", "20", "1", "--loglevel", "warning", "--requirepass", "password"]
 
 cache:
   paths:

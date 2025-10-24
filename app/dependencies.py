@@ -1,10 +1,23 @@
 import logging
 import os
 from logging import LogRecord
+from typing import AsyncGenerator
+from redis import asyncio as aioredis
+from starlette.requests import Request
 
 PROJECT_NAME = "TasteMate"
 FRONTEND_URL = os.getenv("FRONTEND_URL", "http://localhost")  # for CORS rule
+DATABASE_URL = os.getenv("DATABASE_URL", "postgresql+psycopg2://postgres:password@localhost:5432/tastemate")
+REDIS_URL = os.getenv("REDIS_URL", "redis://localhost:6379")
+REDIS_PASSWORD = os.getenv("REDIS_PASSWORD", "password")
 DEBUG = os.getenv("DEBUG", "false").lower() == "true"
+
+
+async def get_redis(request: Request) -> AsyncGenerator[aioredis.Redis, None]:
+    redis = request.app.state.redis
+    if not redis:
+        raise RuntimeError("Redis client not initialized")
+    yield redis
 
 
 def get_logger(name: str | None = None) -> logging.Logger:
