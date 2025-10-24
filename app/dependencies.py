@@ -1,8 +1,13 @@
 import logging
 import os
 from logging import LogRecord
-from typing import AsyncGenerator
+from typing import AsyncGenerator, Annotated
+
+from fastapi import Depends
 from redis import asyncio as aioredis
+from redis.asyncio import Redis
+from slowapi import Limiter
+from slowapi.util import get_remote_address
 from starlette.requests import Request
 
 PROJECT_NAME = "TasteMate"
@@ -11,6 +16,25 @@ DATABASE_URL = os.getenv("DATABASE_URL", "postgresql+psycopg2://postgres:passwor
 REDIS_URL = os.getenv("REDIS_URL", "redis://localhost:6379")
 REDIS_PASSWORD = os.getenv("REDIS_PASSWORD", "password")
 DEBUG = os.getenv("DEBUG", "false").lower() == "true"
+BASE_URL = os.getenv("BASE_URL", "http://localhost")
+LIMITER_ENABLED = os.getenv("LIMITER_ENABLED", "true").lower() == "true"
+
+
+# config number helper
+def env_int(name: str, default: int) -> int:
+    value = os.getenv(name, str(default))
+    try:
+        return int(value)
+    except ValueError:
+        print(f"WARNING: Env variable {name}='{value}' is not a valid int. Using default={default}")
+        return default
+
+
+# config options
+RESET_LINK_LIFETIME_MINUTES = env_int("RESET_LINK_LIFETIME_MINUTES", 10)
+
+
+limiter = Limiter(key_func=get_remote_address, enabled=LIMITER_ENABLED)
 
 
 async def get_redis(request: Request) -> AsyncGenerator[aioredis.Redis, None]:
@@ -18,6 +42,9 @@ async def get_redis(request: Request) -> AsyncGenerator[aioredis.Redis, None]:
     if not redis:
         raise RuntimeError("Redis client not initialized")
     yield redis
+
+
+RedisDep = Annotated[Redis, Depends(get_redis)]
 
 
 def get_logger(name: str | None = None) -> logging.Logger:
