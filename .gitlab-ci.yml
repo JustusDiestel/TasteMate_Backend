@@ -1,0 +1,53 @@
+stages:
+  - check
+  - test
+
+image: python:3.13-slim
+
+variables:
+  PIP_CACHE_DIR: "$CI_PROJECT_DIR/.cache/pip"
+  COVERAGE_FILE: ".coverage"
+
+cache:
+  paths:
+    - .cache/pip
+    - .venv/
+
+before_script:
+  - python3 -m venv .venv
+  - source .venv/bin/activate
+  - pip install --upgrade pip
+  - pip install -r requirements.txt
+
+# ───────────────────────────────
+# Stage: Code Quality & Linting
+# ───────────────────────────────
+lint_and_typecheck:
+  stage: check
+  script:
+    - black --check .
+    - flake8 .
+    - mypy app
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+    - if: '$CI_COMMIT_BRANCH == "main"'
+
+# ───────────────────────────────
+# Stage: Tests + Coverage
+# ───────────────────────────────
+pytest:
+  stage: test
+  script:
+    - pytest -v --disable-warnings --maxfail=1 --cov=app --cov-report=term-missing --cov-report=xml
+  coverage: '/TOTAL.*\s+(\d+%)$/'
+  artifacts:
+    when: always
+    paths:
+      - coverage.xml
+    reports:
+      coverage_report:
+        coverage_format: cobertura
+        path: coverage.xml
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+    - if: '$CI_COMMIT_BRANCH == "main"'
