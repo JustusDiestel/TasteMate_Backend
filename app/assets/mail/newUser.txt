@@ -1,0 +1,13 @@
+Liebe/r ${PERSON_NAME},
+
+willkommen bei TasteMate! 🎉
+
+Du hast dich registriert, und wir freuen uns, dich bald als Nutzer begrüßen zu dürfen.
+Dein Konto wird erst aktiviert, sobald du ein Passwort festgelegt hast.
+
+Du hast ${TIMER} Minuten, um dein Passwort zu setzen. Danach verfällt der Link.
+
+Um dein Passwort zu setzen und dein Konto zu aktivieren, klicke bitte hier:
+${LINK}
+
+Falls du diese Registrierung nicht initiiert hast, ignoriere diese E-Mail einfach.

@@ -69,7 +69,6 @@ Dieses Projekt nutzt:
 #### Formatierung prüfen
 
 ```bash
-  black --check .  
   flake8 .
 ```
 
@@ -102,18 +101,6 @@ Die wichtigsten Einstellungen sind in `mypy.ini` definiert:
 
 - File → Settings → Project → Python Interpreter
 - Interpreter auf `.venv/bin/python` setzen (also auf den im projekt)
-
-#### 2. Black als Formatter einrichten (Autoformat on Save)
-
-1. File → Settings → Tools → File Watchers
-2. ➕ Add New Watcher
-    - Name: Black Formatter
-    - File type: Python
-    - Program: .venv/bin/python
-    - Arguments: `-m black $FilePathRelativeToProjectRoot$`
-    - Working directory: `$ProjectFileDir$  `
-    - Trigger: *on Save*
-3. Jetzt wird automatisch formatiert, sobald du speicherst
 
 ---
 

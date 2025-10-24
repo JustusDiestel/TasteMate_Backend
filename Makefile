@@ -44,3 +44,6 @@ migrate:
 revision:
 	alembic revision --autogenerate -m "$(name)"
 
+# auto format all files
+format:
+	black .
