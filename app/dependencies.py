@@ -31,6 +31,7 @@ def env_int(name: str, default: int) -> int:
 
 
 # config options
+SET_LINK_LIFETIME_MINUTES = env_int("SET_LINK_LIFETIME_MINUTES", 10)
 RESET_LINK_LIFETIME_MINUTES = env_int("RESET_LINK_LIFETIME_MINUTES", 10)
 
 

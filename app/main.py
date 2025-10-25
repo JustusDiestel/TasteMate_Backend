@@ -14,6 +14,7 @@ from starlette.responses import RedirectResponse
 from app.database.models import create_all_tables
 from app.dependencies import PROJECT_NAME, FRONTEND_URL, get_logger, REDIS_PASSWORD, REDIS_URL, DATABASE_URL
 from app.routers.auth.auth import router as registration_router
+from app.routers.password.password import router as password_reset_router
 
 
 def run_alembic_upgrade() -> None:
@@ -78,6 +79,10 @@ open_api_tags = [
         "name": "user",
         "description": "🙎‍♂️🙎‍♀️ User Information",
     },
+    {
+        "name": "password",
+        "description": "Passwort zuruecksetzen",
+    },
 ]
 app = FastAPI(openapi_tags=open_api_tags, lifespan=lifespan)
 
@@ -98,6 +103,7 @@ app.openapi = custom_openapi  # type: ignore[method-assign]
 
 # routers
 app.include_router(registration_router)
+app.include_router(password_reset_router)
 
 
 print(DATABASE_URL)

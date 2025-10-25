@@ -21,3 +21,4 @@ coverage~=7.11.0
 testcontainers==4.13.2
 testcontainers[redis,postgres]
 pytest-env==1.2.0
+uvicorn

@@ -13,6 +13,12 @@ def is_valid_username(s: str) -> bool:
     return bool(re.fullmatch(r"[A-Za-z0-9_-]+", s))
 
 
+def is_existing_email(email: str, session: Session) -> bool:
+    statement = select(UserDB).where(UserDB.email == email)
+    result = session.exec(statement).first()
+    return result is not None
+
+
 def get_user_by_email(email: str, session: Session) -> UserDB | None:
     statement = select(UserDB).where(UserDB.email == email)
     return session.exec(statement).first()
