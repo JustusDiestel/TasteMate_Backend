@@ -43,7 +43,7 @@ async def test_signup_invalid_username(mock_send_email, client):
 async def test_create_password_success(client, session, redis_client):
     token = "test-token"
     data = {"email": "newuser@example.com", "name": "user123"}
-    await redis_client.setex(f"password_reset:{token}", time=timedelta(minutes=10), value=json.dumps(data))
+    await redis_client.setex(f"password_set:{token}", time=timedelta(minutes=10), value=json.dumps(data))
 
     response = client.post(
         "/auth/password/create",
