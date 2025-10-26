@@ -88,9 +88,7 @@ def session(engine):
 @pytest.fixture
 def test_user(session):
     """Return an existing test user or create a new one if not present."""
-    existing_user = session.scalar(
-        select(UserDB).where(UserDB.email == "test@example.com")
-    )
+    existing_user = session.scalar(select(UserDB).where(UserDB.email == "test@example.com"))
 
     if existing_user:
         return existing_user

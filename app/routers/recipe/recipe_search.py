@@ -25,12 +25,13 @@ router = APIRouter(prefix="/recipes/search")
 )
 @limiter.limit("60/minute")
 async def get_ingredients(
-        session: SessionDep,
-        request: Request,
-        q: str = Query(..., min_length=1, max_length=100, description="Partial ingredient name to search"),
+    session: SessionDep,
+    request: Request,
+    q: str = Query(..., min_length=1, max_length=100, description="Partial ingredient name to search"),
 ) -> List[str]:
-    stmt = (select(IngredientNameDB.name)
-            .where(IngredientNameDB.name.ilike(f"%{q}%")).limit(20))  # type: ignore[attr-defined]
+    stmt = (
+        select(IngredientNameDB.name)
+        .where(IngredientNameDB.name.ilike(f"%{q}%")).limit(20))    # type: ignore[attr-defined]
     results = session.execute(stmt)
     return [row[0] for row in results.fetchall()]
 
@@ -44,9 +45,9 @@ async def get_ingredients(
 )
 @limiter.limit("60/minute")
 async def get_units(
-        session: SessionDep,
-        request: Request,
-        q: str = Query(..., min_length=1, max_length=50, description="Partial unit name to search"),
+    session: SessionDep,
+    request: Request,
+    q: str = Query(..., min_length=1, max_length=50, description="Partial unit name to search"),
 ) -> List[str]:
     stmt = select(UnitDB.name).where(UnitDB.name.ilike(f"%{q}%")).limit(20)  # type: ignore[attr-defined]
     results = session.execute(stmt)
@@ -67,9 +68,9 @@ async def get_units(
 )
 @limiter.limit("60/minute")
 async def get_tags(
-        session: SessionDep,
-        request: Request,
-        q: str = Query(..., min_length=1, max_length=100, description="Partial tag name to search"),
+    session: SessionDep,
+    request: Request,
+    q: str = Query(..., min_length=1, max_length=100, description="Partial tag name to search"),
 ) -> List[str]:
     stmt = select(TagDB.name).where(TagDB.name.ilike(f"%{q}%")).limit(20)  # type: ignore[attr-defined]
     results = session.execute(stmt)
