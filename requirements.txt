@@ -22,3 +22,6 @@ testcontainers==4.13.2
 testcontainers[redis,postgres]
 pytest-env==1.2.0
 uvicorn
+annotated-types~=0.7.0
+pydantic_core~=2.41.4
+pillow

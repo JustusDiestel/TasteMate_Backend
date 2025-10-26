@@ -42,7 +42,7 @@ class ChangePasswordFormular(BaseModel):
 
 @router.post(
     "/create",
-    tags=["auth"],
+    tags=["password"],
     summary="Set Password",
     description="Sets password after it was requested. Requires the token from the email",
     responses={
