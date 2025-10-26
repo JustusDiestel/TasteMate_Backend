@@ -15,6 +15,8 @@ from app.database.models import create_all_tables
 from app.dependencies import PROJECT_NAME, FRONTEND_URL, get_logger, REDIS_PASSWORD, REDIS_URL
 from app.routers.auth.auth import router as registration_router
 from app.routers.password.password import router as password_reset_router
+from app.routers.recipe.recipe import router as recipe_router
+from app.routers.recipe.recipe_search import router as recipe_search_router
 
 
 def run_alembic_upgrade() -> None:
@@ -38,6 +40,28 @@ def custom_openapi() -> dict[str, Any]:
         openapi_version="3.1.0",
         routes=app.routes,
     )
+    openapi_schema["tags"] = [
+        {
+            "name": "auth",
+            "description": "🔐 Authentication",
+        },
+        {
+            "name": "password",
+            "description": "🔑 Password",
+        },
+        {
+            "name": "user",
+            "description": "🙎‍♂️🙎‍♀️ User Information",
+        },
+        {
+            "name": "recipe",
+            "description": "🥘‍ Recipes",
+        },
+        {
+            "name": "search",
+            "description": "🔎 Search",
+        },
+    ]
     openapi_schema["info"]["x-logo"] = {"url": "https://fastapi.tiangolo.com/img/logo-margin/logo-teal.png"}
     app.openapi_schema = openapi_schema
     return app.openapi_schema
@@ -70,21 +94,8 @@ async def lifespan(app: FastAPI) -> AsyncGenerator[None, Any]:
 
 
 # INIT APP
-open_api_tags = [
-    {
-        "name": "auth",
-        "description": "🔐 Authentication",
-    },
-    {
-        "name": "user",
-        "description": "🙎‍♂️🙎‍♀️ User Information",
-    },
-    {
-        "name": "password",
-        "description": "Passwort zuruecksetzen",
-    },
-]
-app = FastAPI(openapi_tags=open_api_tags, lifespan=lifespan)
+
+app = FastAPI(lifespan=lifespan)
 
 app.add_middleware(
     CORSMiddleware,
@@ -103,6 +114,8 @@ app.openapi = custom_openapi  # type: ignore[method-assign]
 
 # routers
 app.include_router(registration_router)
+app.include_router(recipe_router)
+app.include_router(recipe_search_router)
 app.include_router(password_reset_router)
 
 

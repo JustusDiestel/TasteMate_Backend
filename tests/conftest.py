@@ -1,13 +1,17 @@
 import os
+from datetime import timedelta
 
 import pytest
 import pytest_asyncio
 from redis.asyncio import Redis
 from sqlalchemy import create_engine
-from sqlmodel import SQLModel, Session
+from sqlmodel import SQLModel, Session, select
 from starlette.testclient import TestClient
 from testcontainers.postgres import PostgresContainer
 from testcontainers.redis import RedisContainer
+
+from app.database.models import UserDB, UserRole
+from app.helpers.auth_helpers import UserData
 
 
 @pytest.fixture(scope="session", autouse=True)
@@ -79,3 +83,41 @@ def session(engine):
     with Session(engine) as s:
         SQLModel.metadata.create_all(engine)
         yield s
+
+
+@pytest.fixture
+def test_user(session):
+    """Return an existing test user or create a new one if not present."""
+    existing_user = session.scalar(
+        select(UserDB).where(UserDB.email == "test@example.com")
+    )
+
+    if existing_user:
+        return existing_user
+
+    user = UserDB(
+        email="test@example.com",
+        name="testuser",
+        password="fakehash",
+        role=UserRole.USER,
+    )
+    session.add(user)
+    session.commit()
+    session.refresh(user)
+    return user
+
+
+@pytest_asyncio.fixture
+async def logged_in_client(session, redis_client, test_user, app):
+    """Creates a normal TestClient with a valid Redis auth session."""
+
+    user_data = UserData(id=test_user.user_id, name=test_user.name, role=test_user.role)
+    await redis_client.setex(
+        "session:access:authtoken123",
+        timedelta(minutes=10000),
+        user_data.model_dump_json(),
+    )
+
+    with TestClient(app) as client:
+        client.headers.update({"Authorization": "Bearer authtoken123"})
+        yield client
