@@ -1,8 +1,9 @@
-from datetime import datetime
+from datetime import datetime, timezone
 from enum import Enum
 from typing import Annotated, Generator, Any, Optional, List
 
 from fastapi import Depends
+from sqlalchemy import UniqueConstraint
 from sqlmodel import SQLModel, Session, create_engine, Field, Relationship
 
 from app.dependencies import DATABASE_URL
@@ -11,6 +12,11 @@ from app.dependencies import DATABASE_URL
 class UserRole(str, Enum):
     USER = "user"
     ADMIN = "admin"
+
+
+class LikeStatus(str, Enum):
+    LIKE = "like"
+    DISLIKE = "dislike"
 
 
 #######################################################################
@@ -72,7 +78,7 @@ class RecipeDB(SQLModel, table=True):
 
     user_id: int = Field(foreign_key="USER.user_id", nullable=False)
 
-    created_at: datetime = Field(default=datetime.now())
+    created_at: datetime = Field(default=datetime.now(timezone.utc))
 
     steps: List["StepDB"] = Relationship(back_populates="recipe")
     ingredients: List["IngredientDB"] = Relationship(back_populates="recipe")
@@ -112,6 +118,20 @@ class PictureDB(SQLModel, table=True):
 
     recipe: RecipeDB = Relationship(back_populates="pictures")
 
+
+######################### Like/Dislike Model ##########################
+
+class RecipeLikeDislikeDB(SQLModel, table=True):
+    __tablename__ = "recipelikedislike"
+    __table_args__ = (
+        UniqueConstraint("recipe_id", "user_id", name="unique_user_recipe_like"),
+    )
+
+    id: Optional[int] = Field(default=None, primary_key=True)
+    recipe_id: int = Field(foreign_key="recipe.id", nullable=False)
+    user_id: int = Field(foreign_key="USER.user_id", nullable=False)
+    changed_at: datetime = Field(default=datetime.now(timezone.utc), nullable=False)
+    like_status: LikeStatus = Field(default=LikeStatus.LIKE, nullable=False)
 
 #######################################################################
 ############################## Helper #################################

@@ -15,6 +15,7 @@ from app.database.models import create_all_tables
 from app.dependencies import PROJECT_NAME, FRONTEND_URL, get_logger, REDIS_PASSWORD, REDIS_URL
 from app.routers.auth.auth import router as registration_router
 from app.routers.password.password import router as password_reset_router
+from app.routers.recipe.preference import router as recipe_preference_router
 from app.routers.recipe.recipe import router as recipe_router
 from app.routers.recipe.recipe_search import router as recipe_search_router
 
@@ -117,6 +118,7 @@ app.include_router(registration_router)
 app.include_router(recipe_router)
 app.include_router(recipe_search_router)
 app.include_router(password_reset_router)
+app.include_router(recipe_preference_router)
 
 
 @app.get(
