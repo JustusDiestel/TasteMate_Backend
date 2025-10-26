@@ -33,8 +33,8 @@ async def test_req_reset_email_not_found(mock_send_email, client):
         "/auth/password/forgot",
         data={"email": "notfound@example.com", "redirect_path": "/password/"},
     )
-    assert response.status_code == 404
-    assert "E-Mail existiert nicht" in response.text
+    assert response.status_code == 200
+    assert "Falls die E-Mail bei uns hinterlegt ist" in response.text
 
 
 @pytest.mark.asyncio
@@ -51,7 +51,7 @@ async def test_req_reset_success(mock_send_email, client, redis_client, session)
     )
 
     assert response.status_code == 200
-    assert "E-Mail wurde versendet" in response.text
+    assert "Falls die E-Mail bei uns hinterlegt ist" in response.text
     mock_send_email.assert_awaited()
 
 

@@ -52,7 +52,7 @@ def client(app):
         yield c
 
 
-@pytest_asyncio.fixture(scope="session")
+@pytest_asyncio.fixture()
 async def redis_client():
     url = os.getenv("REDIS_URL")
     client = Redis.from_url(url, password="password")
