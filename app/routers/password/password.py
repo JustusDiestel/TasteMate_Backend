@@ -37,7 +37,6 @@ class RequestResetPasswordFormular(BaseModel):
 class ChangePasswordFormular(BaseModel):
     email: Annotated[str, StringConstraints(max_length=255)]
     new_password: Annotated[str, StringConstraints(max_length=255)]
-    repeat_new_password: Annotated[str, StringConstraints(max_length=255)]
     token: Annotated[str, StringConstraints(max_length=255)]
 
 
@@ -112,8 +111,9 @@ async def req_password_reset(
     if not is_email(form.email):
         raise HTTPException(status_code=422, detail="Ungültige E-Mail")
 
-    if not is_existing_email(form.email, session):
-        raise HTTPException(status_code=404, detail="E-Mail existiert nicht")
+    user = get_user_by_email(form.email, session)
+    if not user:
+        return SimpleMessage(message="Falls die E-Mail bei uns hinterlegt ist, haben wir dir eine E-Mail gesendet!")
 
     token = uuid.uuid4()
     data = {
@@ -132,13 +132,13 @@ async def req_password_reset(
             f"Passwort zurücksetzten für dein {PROJECT_NAME} Account",
             PROJECT_NAME,
             {"TIMER": RESET_LINK_LIFETIME_MINUTES, "LINK": link_to_reset,
-             "PERSON_NAME": get_user_by_email(form.email, session)},
+             "PERSON_NAME": user.name},
         )
     except Exception as err:
         await redis_client.delete(f"password_reset:{token}")
         raise HTTPException(status_code=500, detail=f"Fehler beim senden der mail: {str(err)}")
 
-    return SimpleMessage(message="E-Mail wurde versendet. Bitte überprüfe dein Postfach.")
+    return SimpleMessage(message="Falls die E-Mail bei uns hinterlegt ist, haben wir dir eine E-Mail gesendet!")
 
 
 @router.post(

@@ -33,6 +33,8 @@ def env_int(name: str, default: int) -> int:
 # config options
 SET_LINK_LIFETIME_MINUTES = env_int("SET_LINK_LIFETIME_MINUTES", 10)
 RESET_LINK_LIFETIME_MINUTES = env_int("RESET_LINK_LIFETIME_MINUTES", 10)
+ACCESS_TOKEN_EXPIRE_MINUTES = env_int("ACCESS_TOKEN_EXPIRE_MINUTES", (1 * 60))  # 1 hour
+REFRESH_TOKEN_EXPIRE_MINUTES = env_int("REFRESH_TOKEN_EXPIRE_MINUTES", (24 * 60) * 90)  # 90 days
 
 
 limiter = Limiter(key_func=get_remote_address, enabled=LIMITER_ENABLED)
