@@ -18,6 +18,7 @@ from app.routers.password.password import router as password_reset_router
 from app.routers.recipe.preference import router as recipe_preference_router
 from app.routers.recipe.recipe import router as recipe_router
 from app.routers.recipe.recipe_search import router as recipe_search_router
+from app.routers.logout.logout import router as user_logout_router
 
 
 def run_alembic_upgrade() -> None:
@@ -119,6 +120,8 @@ app.include_router(recipe_router)
 app.include_router(recipe_search_router)
 app.include_router(password_reset_router)
 app.include_router(recipe_preference_router)
+
+app.include_router(user_logout_router)
 
 
 @app.get(

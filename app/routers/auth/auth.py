@@ -17,14 +17,21 @@ from ...dependencies import (
     PROJECT_NAME,
     limiter,
     RedisDep,
-    FRONTEND_URL, ACCESS_TOKEN_EXPIRE_MINUTES, REFRESH_TOKEN_EXPIRE_MINUTES,
+    FRONTEND_URL,
+    ACCESS_TOKEN_EXPIRE_MINUTES,
+    REFRESH_TOKEN_EXPIRE_MINUTES,
 )
 from ...dependencies import SET_LINK_LIFETIME_MINUTES
 from ...helpers.auth_helpers import (
     is_email,
     get_user_by_email,
     get_user_by_name,
-    is_valid_username, Token, store_redis_session, revoke_redis_session, user_dep, UserData,
+    is_valid_username,
+    Token,
+    store_redis_session,
+    revoke_redis_session,
+    user_dep,
+    UserData,
 )
 from ...helpers.general_helpers import SimpleMessage, send_email
 
@@ -88,7 +95,7 @@ async def signup(
             {"PERSON_NAME": form.name, "TIMER": SET_LINK_LIFETIME_MINUTES, "LINK": link_to_set},
         )
     except Exception as err:
-        await redis_client.delete(f"password_reset:{token}")
+        await redis_client.delete(f"password_set:{token}")
         raise HTTPException(status_code=500, detail=f"Fehler beim senden der mail: {str(err)}")
 
     return SimpleMessage(message="E-Mail wurde versendet. Bitte überprüfe dein Postfach.")
@@ -99,15 +106,15 @@ async def signup(
     tags=["auth"],
     summary="Login for Access Token",
     description=f"Login with email and password to get an access token "
-                f"(expires after {round(ACCESS_TOKEN_EXPIRE_MINUTES / 60 / 24)} days) "
-                f"and a refresh token (expires after {round(REFRESH_TOKEN_EXPIRE_MINUTES / 60 / 24)} days)",
+    f"(expires after {round(ACCESS_TOKEN_EXPIRE_MINUTES / 60 / 24)} days) "
+    f"and a refresh token (expires after {round(REFRESH_TOKEN_EXPIRE_MINUTES / 60 / 24)} days)",
 )
 @limiter.limit("3/minute")
 async def login_for_access_token(
-        form_data: Annotated[OAuth2PasswordRequestForm, Depends()],
-        request: Request,
-        session: SessionDep,
-        redis_client: RedisDep,
+    form_data: Annotated[OAuth2PasswordRequestForm, Depends()],
+    request: Request,
+    session: SessionDep,
+    redis_client: RedisDep,
 ) -> Token:
     # Authenticate user
     user = get_user_by_name(form_data.username, session)
@@ -123,7 +130,7 @@ async def login_for_access_token(
     tags=["auth"],
     summary="Refresh Token for user",
     description="Refresh the access token for a user. "
-                "The old tokens will become **immediately** invalid and can no longer be used",
+    "The old tokens will become **immediately** invalid and can no longer be used",
     responses={
         status.HTTP_401_UNAUTHORIZED: {
             "description": "Invalid credentials",
@@ -132,10 +139,10 @@ async def login_for_access_token(
     },
 )
 async def update_token(
-        refresh_token: Annotated[str, Header(max_length=2500)],
-        request: Request,
-        db_session: SessionDep,
-        redis_client: RedisDep,
+    refresh_token: Annotated[str, Header(max_length=2500)],
+    request: Request,
+    db_session: SessionDep,
+    redis_client: RedisDep,
 ) -> Token:
     # Validate the refresh token
     session = await redis_client.get(f"session:refresh:{refresh_token}")
