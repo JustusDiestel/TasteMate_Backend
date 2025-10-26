@@ -30,9 +30,9 @@ router = APIRouter(prefix="/recipes")
     summary=f"Add a new recipe to {PROJECT_NAME} for the logged user",
     response_model=RecipeIdResponse,
     description=(
-            "Create a new recipe entry including its title, description, steps, ingredients, and tags. "
-            "Pictures are uploaded separately via `/recipes/{id}/pictures`. "
-            "If any referenced ingredient, unit, or tag already exists, it will be reused."
+        "Create a new recipe entry including its title, description, steps, ingredients, and tags. "
+        "Pictures are uploaded separately via `/recipes/{id}/pictures`. "
+        "If any referenced ingredient, unit, or tag already exists, it will be reused."
     ),
     responses={
         status.HTTP_409_CONFLICT: {
@@ -45,10 +45,10 @@ router = APIRouter(prefix="/recipes")
 )
 @limiter.limit("10/minute")
 async def add_recipe(
-        recipe_data: RecipeCreate,
-        session: SessionDep,
-        request: Request,
-        user: user_dep,
+    recipe_data: RecipeCreate,
+    session: SessionDep,
+    request: Request,
+    user: user_dep,
 ) -> RecipeIdResponse:
     # --- check if recipe already exists ---
     existing_recipe = session.scalar(
@@ -141,11 +141,11 @@ async def add_recipe(
     tags=["recipe"],
     summary=f"Upload recipe pictures to {PROJECT_NAME}",
     description=(
-            "Upload one or more pictures for a recipe. "
-            f"A recipe may have up to {MAX_PICTURES} pictures total. "
-            "Each file must be a JPG, PNG, or WEBP image, "
-            f"and may not exceed {MAX_IMAGE_SIZE / (1024 * 1024):.0f} MB. "
-            "Files are saved to the server and linked to the recipe."
+        "Upload one or more pictures for a recipe. "
+        f"A recipe may have up to {MAX_PICTURES} pictures total. "
+        "Each file must be a JPG, PNG, or WEBP image, "
+        f"and may not exceed {MAX_IMAGE_SIZE / (1024 * 1024):.0f} MB. "
+        "Files are saved to the server and linked to the recipe."
     ),
     response_model=List[PictureIdResponse],
     responses={
@@ -158,11 +158,11 @@ async def add_recipe(
 )
 @limiter.limit("10/minute")
 async def upload_pictures(
-        session: SessionDep,
-        user: user_dep,
-        request: Request,
-        recipe_id: int,
-        files: list[UploadFile] = File(..., description="One or more image files"),
+    session: SessionDep,
+    user: user_dep,
+    request: Request,
+    recipe_id: int,
+    files: list[UploadFile] = File(..., description="One or more image files"),
 ) -> List[PictureIdResponse]:
     # --- check recipe ownership ---
     recipe = session.scalar(select(RecipeDB).where(RecipeDB.id == recipe_id, RecipeDB.user_id == user.id))
@@ -248,8 +248,8 @@ async def upload_pictures(
     tags=["recipe"],
     summary="Get a recipe picture",
     description=(
-            "Retrieve a specific picture belonging to a recipe. "
-            "Only accessible if the recipe and picture exist and belong to the logged-in user."
+        "Retrieve a specific picture belonging to a recipe. "
+        "Only accessible if the recipe and picture exist and belong to the logged-in user."
     ),
     responses={
         status.HTTP_200_OK: {"content": {"image/*": {}}},
@@ -258,11 +258,11 @@ async def upload_pictures(
 )
 @limiter.limit("60/minute")
 async def get_recipe_picture(
-        recipe_id: int,
-        picture_id: int,
-        request: Request,
-        session: SessionDep,
-        user: user_dep,
+    recipe_id: int,
+    picture_id: int,
+    request: Request,
+    session: SessionDep,
+    user: user_dep,
 ) -> FileResponse:
     # --- check recipe ownership ---
     recipe = session.scalar(select(RecipeDB).where(RecipeDB.id == recipe_id, RecipeDB.user_id == user.id))

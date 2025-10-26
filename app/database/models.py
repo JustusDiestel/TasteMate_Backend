@@ -40,8 +40,8 @@ class UserDB(SQLModel, table=True):
 
 # --- Link tables ---
 class RecipeTagLinkDB(SQLModel, table=True):
-    recipe_id: int = Field(foreign_key="recipe.id", primary_key=True)
-    tag_id: int = Field(foreign_key="tag.id", primary_key=True)
+    recipe_id: int = Field(foreign_key="recipe.id", primary_key=True, ondelete="CASCADE")
+    tag_id: int = Field(foreign_key="tag.id", primary_key=True, ondelete="CASCADE")
 
 
 # --- Reusable entities ---
@@ -76,7 +76,7 @@ class RecipeDB(SQLModel, table=True):
     title: str = Field(max_length=200)
     description: Optional[str] = Field(default=None, max_length=5000)
 
-    user_id: int = Field(foreign_key="USER.user_id", nullable=False)
+    user_id: int = Field(foreign_key="USER.user_id", nullable=False, ondelete="CASCADE")
 
     created_at: datetime = Field(default=datetime.now(timezone.utc))
 
@@ -89,7 +89,7 @@ class RecipeDB(SQLModel, table=True):
 class StepDB(SQLModel, table=True):
     __tablename__ = "step"
     id: Optional[int] = Field(default=None, primary_key=True)
-    recipe_id: int = Field(foreign_key="recipe.id")
+    recipe_id: int = Field(foreign_key="recipe.id", ondelete="CASCADE")
     number: int = Field(ge=1, le=50)
     description: str = Field(max_length=2500)
     time_minutes: Optional[int] = Field(default=None, ge=0)
@@ -100,9 +100,9 @@ class StepDB(SQLModel, table=True):
 class IngredientDB(SQLModel, table=True):
     __tablename__ = "ingredient"
     id: Optional[int] = Field(default=None, primary_key=True)
-    recipe_id: int = Field(foreign_key="recipe.id")
-    name_id: int = Field(foreign_key="ingredientname.id")
-    unit_id: Optional[int] = Field(foreign_key="unit.id")
+    recipe_id: int = Field(foreign_key="recipe.id", ondelete="CASCADE")
+    name_id: int = Field(foreign_key="ingredientname.id", ondelete="CASCADE")
+    unit_id: Optional[int] = Field(foreign_key="unit.id", ondelete="CASCADE")
     amount: float
 
     recipe: RecipeDB = Relationship(back_populates="ingredients")
@@ -113,7 +113,7 @@ class IngredientDB(SQLModel, table=True):
 class PictureDB(SQLModel, table=True):
     __tablename__ = "picture"
     id: Optional[int] = Field(default=None, primary_key=True)
-    recipe_id: int = Field(foreign_key="recipe.id")
+    recipe_id: int = Field(foreign_key="recipe.id", ondelete="CASCADE")
     url: str = Field(max_length=250)
 
     recipe: RecipeDB = Relationship(back_populates="pictures")
