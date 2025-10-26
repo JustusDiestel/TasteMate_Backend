@@ -1,5 +1,5 @@
 import os
-from datetime import datetime
+from datetime import datetime, timezone
 from io import BytesIO
 from typing import List
 
@@ -62,7 +62,10 @@ async def add_recipe(
 
     # --- create new recipe ---
     recipe = RecipeDB(
-        user_id=user.id, title=recipe_data.title, description=recipe_data.description, created_at=datetime.now()
+        user_id=user.id,
+        title=recipe_data.title,
+        description=recipe_data.description,
+        created_at=datetime.now(timezone.utc)
     )
     session.add(recipe)
     session.flush()
