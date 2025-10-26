@@ -56,7 +56,7 @@ class ChangePasswordFormular(BaseModel):
 )
 @limiter.limit("1/minute")
 async def request_set_password(
-        form: Annotated[PasswordCreateFormData, Form()], request: Request, session: SessionDep, redis_client: RedisDep
+    form: Annotated[PasswordCreateFormData, Form()], request: Request, session: SessionDep, redis_client: RedisDep
 ) -> SimpleMessage:
     reset_request = await redis_client.get(f"password_set:{form.token}")
 
@@ -94,8 +94,8 @@ async def request_set_password(
     summary="Request a password change; Handles resetting the password.",
     response_model=SimpleMessage,
     description=(
-            f"Request a password password by entering your email. "
-            f"The password link is sent via email and will redirect to {FRONTEND_URL}<redirect_path><token> "
+        f"Request a password password by entering your email. "
+        f"The password link is sent via email and will redirect to {FRONTEND_URL}<redirect_path><token> "
         f"where the user can set a new password."
     ),
     responses={
@@ -131,8 +131,7 @@ async def req_password_reset(
             form.email,
             f"Passwort zurücksetzten für dein {PROJECT_NAME} Account",
             PROJECT_NAME,
-            {"TIMER": RESET_LINK_LIFETIME_MINUTES, "LINK": link_to_reset,
-             "PERSON_NAME": user.name},
+            {"TIMER": RESET_LINK_LIFETIME_MINUTES, "LINK": link_to_reset, "PERSON_NAME": user.name},
         )
     except Exception as err:
         await redis_client.delete(f"password_reset:{token}")
