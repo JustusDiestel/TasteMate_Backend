@@ -13,7 +13,7 @@ from sqlmodel import Session, select
 from starlette import status
 from starlette.exceptions import HTTPException
 
-from app.database.models import UserDB, UserRole
+from app.database.models import UserDB, UserRole, SessionDep
 from app.dependencies import ACCESS_TOKEN_EXPIRE_MINUTES, REFRESH_TOKEN_EXPIRE_MINUTES, RedisDep
 
 
@@ -108,4 +108,21 @@ async def get_authenticated_user(token: Annotated[str, Depends(oauth2_scheme)], 
     return UserData.model_validate(json.loads(token))
 
 
+async def get_authenticated_user_and_check_admin(token: Annotated[str, Depends(oauth2_scheme)],
+                                                 redis_client: RedisDep,
+                                                 session: SessionDep) -> UserData:
+    token = await redis_client.get(f"session:access:{token}")
+    if not token:
+        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Could not validate credentials")
+
+    user = UserData.model_validate(json.loads(token))
+    user_db = get_user_by_id(user.id, session)
+    if not user_db or user_db.role != UserRole.ADMIN:
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="You do not have the required permissions")
+
+    return user
+
+
 user_dep = Annotated[UserData, Depends(get_authenticated_user)]
+
+admin_dep = Annotated[UserData, Depends(get_authenticated_user_and_check_admin)]
