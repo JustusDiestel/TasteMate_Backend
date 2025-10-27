@@ -13,13 +13,12 @@ from starlette.responses import RedirectResponse
 
 from app.database.models import create_all_tables
 from app.dependencies import PROJECT_NAME, FRONTEND_URL, get_logger, REDIS_PASSWORD, REDIS_URL
-from app.routers.auth.auth import router as registration_router
-from app.routers.password.password import router as password_reset_router
-from app.routers.recipe.preference import router as recipe_preference_router
-from app.routers.recipe.recipe import router as recipe_router
-from app.routers.recipe.recipe_search import router as recipe_search_router
-from app.routers.recipe.recipe_delete import router as recipe_delete_router
-from app.routers.logout.logout import router as user_logout_router
+from app.routers.auth import router as auth_router
+from app.routers.auth.password import router as password_router
+from app.routers.recipe import router as recipe_router
+from app.routers.recipe.preferences import router as recipe_preferences_router
+from app.routers.recipe.search import router as recipe_search_router
+from app.routers.user import router as user_router
 
 
 def run_alembic_upgrade() -> None:
@@ -116,14 +115,12 @@ app.openapi = custom_openapi  # type: ignore[method-assign]
 
 
 # routers
-app.include_router(registration_router)
+app.include_router(recipe_preferences_router)
 app.include_router(recipe_router)
 app.include_router(recipe_search_router)
-app.include_router(password_reset_router)
-app.include_router(recipe_preference_router)
-
-app.include_router(user_logout_router)
-app.include_router(recipe_delete_router)
+app.include_router(auth_router)
+app.include_router(password_router)
+app.include_router(user_router)
 
 
 @app.get(

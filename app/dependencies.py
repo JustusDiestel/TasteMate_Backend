@@ -18,6 +18,8 @@ REDIS_PASSWORD = os.getenv("REDIS_PASSWORD", "password")
 DEBUG = os.getenv("DEBUG", "false").lower() == "true"
 BASE_URL = os.getenv("BASE_URL", "http://localhost")
 LIMITER_ENABLED = os.getenv("LIMITER_ENABLED", "true").lower() == "true"
+ALLOWED_EXTENSIONS = {"jpg", "jpeg", "png", "webp"}
+UPLOAD_DIR = "recipe/pictures"
 
 
 # config number helper
@@ -36,6 +38,7 @@ RESET_LINK_LIFETIME_MINUTES = env_int("RESET_LINK_LIFETIME_MINUTES", 10)
 ACCESS_TOKEN_EXPIRE_MINUTES = env_int("ACCESS_TOKEN_EXPIRE_MINUTES", (1 * 60))  # 1 hour
 REFRESH_TOKEN_EXPIRE_MINUTES = env_int("REFRESH_TOKEN_EXPIRE_MINUTES", (24 * 60) * 90)  # 90 days
 MAX_IMAGE_SIZE = env_int("MAX_IMAGE_SIZE", 10) * 1024 * 1024
+MAX_IMAGES_PER_RECIPE = env_int("MAX_IMAGES_PER_RECIPE", 10)
 
 limiter = Limiter(key_func=get_remote_address, enabled=LIMITER_ENABLED)
 
