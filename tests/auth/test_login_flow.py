@@ -85,7 +85,7 @@ async def test_get_user_data(client, test_user):
     login_resp = client.post("/auth/login", data={"username": "testuser", "password": "password123"})
     tokens = login_resp.json()
 
-    resp = client.get("/auth/user", headers={"Authorization": f"Bearer {tokens['access_token']}"})
+    resp = client.get("/user/info", headers={"Authorization": f"Bearer {tokens['access_token']}"})
 
     assert resp.status_code == 200
     data = resp.json()
@@ -97,5 +97,5 @@ async def test_get_user_data(client, test_user):
 @pytest.mark.asyncio
 async def test_get_user_data_invalid_token(client):
     """Test user endpoint with invalid access token."""
-    resp = client.get("/auth/user", headers={"Authorization": "Bearer invalidtoken"})
+    resp = client.get("/user/info", headers={"Authorization": "Bearer invalidtoken"})
     assert resp.status_code == status.HTTP_401_UNAUTHORIZED

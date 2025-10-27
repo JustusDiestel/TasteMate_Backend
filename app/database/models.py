@@ -121,17 +121,17 @@ class PictureDB(SQLModel, table=True):
 
 ######################### Like/Dislike Model ##########################
 
+
 class RecipeLikeDislikeDB(SQLModel, table=True):
     __tablename__ = "recipelikedislike"
-    __table_args__ = (
-        UniqueConstraint("recipe_id", "user_id", name="unique_user_recipe_like"),
-    )
+    __table_args__ = (UniqueConstraint("recipe_id", "user_id", name="unique_user_recipe_like"),)
 
     id: Optional[int] = Field(default=None, primary_key=True)
     recipe_id: int = Field(foreign_key="recipe.id", nullable=False)
     user_id: int = Field(foreign_key="USER.user_id", nullable=False)
     changed_at: datetime = Field(default=datetime.now(timezone.utc), nullable=False)
     like_status: LikeStatus = Field(default=LikeStatus.LIKE, nullable=False)
+
 
 #######################################################################
 ############################## Helper #################################

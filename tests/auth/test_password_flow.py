@@ -38,7 +38,7 @@ async def test_req_reset_email_not_found(mock_send_email, client):
 
 
 @pytest.mark.asyncio
-@patch("app.routers.password.password.send_email", new_callable=AsyncMock)
+@patch("app.routers.auth.password.routes_password_forgot.send_email", new_callable=AsyncMock)
 async def test_req_reset_success(mock_send_email, client, redis_client, session):
     # Testuser anlegen
     user = UserDB(email="password@example.com1", name="resetuser", password="oldpass")

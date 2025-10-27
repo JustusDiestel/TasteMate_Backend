@@ -124,3 +124,26 @@ Fehlerhafte Formatierung oder Tests brechen den Build ab.
 | Pytest  | Tests             | pytest -v                     |
 | Black   | Formatierung      | black .                       |
 | Flake8  | Linting           | flake8 .                      |
+
+# Build Tools unter Windows
+
+Install dependencies
+
+```bash
+   python -m pip install --upgrade pip
+   python -m pip install -r requirements.txt
+```
+
+Run checks
+
+```bash
+   python -m flake8 .
+   python -m mypy app
+   pytest -v
+```
+
+Auto Format Code
+
+```bash
+   black .
+```

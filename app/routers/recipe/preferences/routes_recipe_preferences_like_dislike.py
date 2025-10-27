@@ -1,6 +1,6 @@
 from datetime import datetime, timezone
 
-from fastapi import APIRouter, HTTPException
+from fastapi import HTTPException
 from sqlmodel import select
 from starlette import status
 from starlette.requests import Request
@@ -9,8 +9,7 @@ from app.database.models import SessionDep, RecipeDB, LikeStatus, RecipeLikeDisl
 from app.dependencies import limiter
 from app.helpers.auth_helpers import user_dep
 from app.helpers.general_helpers import SimpleMessage
-
-router = APIRouter(prefix="/recipes/preferences")
+from . import router
 
 
 @router.api_route(
@@ -45,8 +44,7 @@ async def set_recipe_like_status(
     # --- find if existing ---
     existing_status = session.scalar(
         select(RecipeLikeDislikeDB).where(
-            RecipeLikeDislikeDB.recipe_id == recipe_id,
-            RecipeLikeDislikeDB.user_id == user.id
+            RecipeLikeDislikeDB.recipe_id == recipe_id, RecipeLikeDislikeDB.user_id == user.id
         )
     )
     if existing_status:
@@ -54,10 +52,9 @@ async def set_recipe_like_status(
         existing_status.changed_at = datetime.now(timezone.utc)
 
     else:
-        existing_status = RecipeLikeDislikeDB(recipe_id=recipe_id,
-                                              user_id=user.id,
-                                              changed_at=datetime.now(timezone.utc),
-                                              like_status=action)
+        existing_status = RecipeLikeDislikeDB(
+            recipe_id=recipe_id, user_id=user.id, changed_at=datetime.now(timezone.utc), like_status=action
+        )
 
     session.add(existing_status)
     session.commit()

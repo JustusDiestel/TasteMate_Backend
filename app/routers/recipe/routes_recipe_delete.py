@@ -1,7 +1,6 @@
 import os
 import shutil
 
-from fastapi import APIRouter
 from sqlalchemy.exc import IntegrityError, InvalidRequestError
 from sqlmodel import select
 from starlette import status
@@ -12,8 +11,7 @@ from app.database.models import SessionDep, RecipeDB
 from app.dependencies import PROJECT_NAME, limiter
 from app.helpers.auth_helpers import user_dep
 from app.helpers.general_helpers import SimpleMessage
-
-router = APIRouter(prefix="/recipes")
+from . import router
 
 
 @router.delete(
