@@ -96,6 +96,7 @@ def session(engine):
             s.exec(delete(RecipeDB))
             s.exec(delete(IngredientNameDB))
             s.exec(delete(UnitDB))
+            s.exec(delete(UserDB))
 
             s.commit()
 
