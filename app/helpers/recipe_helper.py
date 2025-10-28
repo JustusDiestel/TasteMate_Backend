@@ -58,3 +58,14 @@ class RecipeIdResponse(BaseModel):
 
 class PictureIdResponse(BaseModel):
     picture_id: int
+
+
+class RecipeDetail(BaseModel):
+    id: Optional[int] = None
+    title: str
+    description: Optional[str] = None
+    created_at: Optional[str] = None
+    steps: List[StepCreate]
+    ingredients: List[IngredientCreate]
+    tags: Optional[List[TagCreate]] = None
+    likes: int
