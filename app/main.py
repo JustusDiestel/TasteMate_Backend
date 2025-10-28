@@ -13,6 +13,7 @@ from starlette.responses import RedirectResponse
 
 from app.database.models import create_all_tables
 from app.dependencies import PROJECT_NAME, FRONTEND_URL, get_logger, REDIS_PASSWORD, REDIS_URL
+from app.routers.admin import router as admin_router
 from app.routers.auth import router as auth_router
 from app.routers.auth.password import router as password_router
 from app.routers.recipe import router as recipe_router
@@ -62,6 +63,10 @@ def custom_openapi() -> dict[str, Any]:
         {
             "name": "search",
             "description": "🔎 Search",
+        },
+        {
+            "name": "admin",
+            "description": "👨‍💻 Admin",
         },
 
     ]
@@ -122,6 +127,7 @@ app.include_router(recipe_search_router)
 app.include_router(auth_router)
 app.include_router(password_router)
 app.include_router(user_router)
+app.include_router(admin_router)
 
 
 @app.get(

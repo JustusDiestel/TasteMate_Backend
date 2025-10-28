@@ -29,6 +29,13 @@ class UserData(BaseModel):
     role: UserRole
 
 
+class FullUserData(BaseModel):
+    id: int
+    name: str
+    email: str
+    role: UserRole
+
+
 class RefreshTokenData(BaseModel):
     user_id: int
     access_token: str
