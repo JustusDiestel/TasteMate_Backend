@@ -27,9 +27,9 @@ class RequestResetPasswordFormular(BaseModel):
     summary="Request a password change; Handles resetting the password.",
     response_model=SimpleMessage,
     description=(
-            f"Request a password password by entering your email. "
-            f"The password link is sent via email and will redirect to {FRONTEND_URL}<redirect_path><token> "
-            f"where the user can set a new password."
+        f"Request a password password by entering your email. "
+        f"The password link is sent via email and will redirect to {FRONTEND_URL}<redirect_path><token> "
+        f"where the user can set a new password."
     ),
     responses={
         status.HTTP_422_UNPROCESSABLE_CONTENT: {
@@ -39,8 +39,7 @@ class RequestResetPasswordFormular(BaseModel):
 )
 @limiter.limit("1/min")
 async def req_password_reset(
-        form: Annotated[RequestResetPasswordFormular, Form()], request: Request, session: SessionDep,
-        redis_client: RedisDep
+    form: Annotated[RequestResetPasswordFormular, Form()], request: Request, session: SessionDep, redis_client: RedisDep
 ) -> SimpleMessage:
     if not is_email(form.email):
         raise HTTPException(status_code=422, detail="Ungültige E-Mail")

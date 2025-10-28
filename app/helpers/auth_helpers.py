@@ -108,9 +108,9 @@ async def get_authenticated_user(token: Annotated[str, Depends(oauth2_scheme)], 
     return UserData.model_validate(json.loads(token))
 
 
-async def get_authenticated_user_and_check_admin(token: Annotated[str, Depends(oauth2_scheme)],
-                                                 redis_client: RedisDep,
-                                                 session: SessionDep) -> UserData:
+async def get_authenticated_user_and_check_admin(
+    token: Annotated[str, Depends(oauth2_scheme)], redis_client: RedisDep, session: SessionDep
+) -> UserData:
     token = await redis_client.get(f"session:access:{token}")
     if not token:
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Could not validate credentials")

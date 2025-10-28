@@ -18,15 +18,15 @@ from ...helpers.auth_helpers import Token, get_user_by_name, store_redis_session
     tags=["auth"],
     summary="Login for Access Token",
     description=f"Login with email and password to get an access token "
-                f"(expires after {round(ACCESS_TOKEN_EXPIRE_MINUTES / 60 / 24)} days) "
-                f"and a refresh token (expires after {round(REFRESH_TOKEN_EXPIRE_MINUTES / 60 / 24)} days)",
+    f"(expires after {round(ACCESS_TOKEN_EXPIRE_MINUTES / 60 / 24)} days) "
+    f"and a refresh token (expires after {round(REFRESH_TOKEN_EXPIRE_MINUTES / 60 / 24)} days)",
 )
 @limiter.limit("3/minute")
 async def login_for_access_token(
-        form_data: Annotated[OAuth2PasswordRequestForm, Depends()],
-        request: Request,
-        session: SessionDep,
-        redis_client: RedisDep,
+    form_data: Annotated[OAuth2PasswordRequestForm, Depends()],
+    request: Request,
+    session: SessionDep,
+    redis_client: RedisDep,
 ) -> Token:
     # Authenticate user
     user = get_user_by_name(form_data.username, session)

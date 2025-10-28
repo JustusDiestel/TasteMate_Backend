@@ -18,9 +18,9 @@ from . import router
 )
 @limiter.limit("60/minute")
 async def get_units(
-        session: SessionDep,
-        request: Request,
-        q: str = Query(..., min_length=1, max_length=50, description="Partial unit name to search"),
+    session: SessionDep,
+    request: Request,
+    q: str = Query(..., min_length=1, max_length=50, description="Partial unit name to search"),
 ) -> List[str]:
     stmt = select(UnitDB.name).where(UnitDB.name.ilike(f"%{q}%")).limit(20)  # type: ignore[attr-defined]
     results = session.execute(stmt)
