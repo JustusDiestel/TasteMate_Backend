@@ -63,6 +63,7 @@ def custom_openapi() -> dict[str, Any]:
             "name": "search",
             "description": "🔎 Search",
         },
+
     ]
     openapi_schema["info"]["x-logo"] = {"url": "https://fastapi.tiangolo.com/img/logo-margin/logo-teal.png"}
     app.openapi_schema = openapi_schema
