@@ -37,7 +37,7 @@ class PasswordCreateFormData(BaseModel):
 )
 @limiter.limit("1/minute")
 async def request_set_password(
-        form: Annotated[PasswordCreateFormData, Form()], request: Request, session: SessionDep, redis_client: RedisDep
+    form: Annotated[PasswordCreateFormData, Form()], request: Request, session: SessionDep, redis_client: RedisDep
 ) -> SimpleMessage:
     reset_request = await redis_client.get(f"password_set:{form.token}")
 

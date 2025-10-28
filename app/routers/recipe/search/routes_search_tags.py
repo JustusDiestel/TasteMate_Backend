@@ -24,9 +24,9 @@ from . import router
 )
 @limiter.limit("60/minute")
 async def get_tags(
-        session: SessionDep,
-        request: Request,
-        q: str = Query(..., min_length=1, max_length=100, description="Partial tag name to search"),
+    session: SessionDep,
+    request: Request,
+    q: str = Query(..., min_length=1, max_length=100, description="Partial tag name to search"),
 ) -> List[str]:
     stmt = select(TagDB.name).where(TagDB.name.ilike(f"%{q}%")).limit(20)  # type: ignore[attr-defined]
     results = session.execute(stmt)

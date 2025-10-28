@@ -18,8 +18,8 @@ from ...helpers.general_helpers import SimpleMessage
     description="Log out of the application. Deletes all login tokens from this session",
 )
 async def do_logout(
-        refresh_token: Annotated[str, Header(max_length=250)],
-        redis_client: RedisDep,
+    refresh_token: Annotated[str, Header(max_length=250)],
+    redis_client: RedisDep,
 ) -> SimpleMessage:
     session_data = await redis_client.get(f"session:refresh:{refresh_token}")
     if not session_data:

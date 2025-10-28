@@ -18,7 +18,7 @@ from ...helpers.auth_helpers import Token, store_redis_session, revoke_redis_ses
     tags=["auth"],
     summary="Refresh Token for user",
     description="Refresh the access token for a user. "
-                "The old tokens will become **immediately** invalid and can no longer be used",
+    "The old tokens will become **immediately** invalid and can no longer be used",
     responses={
         status.HTTP_401_UNAUTHORIZED: {
             "description": "Invalid credentials",
@@ -27,10 +27,10 @@ from ...helpers.auth_helpers import Token, store_redis_session, revoke_redis_ses
     },
 )
 async def update_token(
-        refresh_token: Annotated[str, Header(max_length=2500)],
-        request: Request,
-        db_session: SessionDep,
-        redis_client: RedisDep,
+    refresh_token: Annotated[str, Header(max_length=2500)],
+    request: Request,
+    db_session: SessionDep,
+    redis_client: RedisDep,
 ) -> Token:
     # Validate the refresh token
     session = await redis_client.get(f"session:refresh:{refresh_token}")

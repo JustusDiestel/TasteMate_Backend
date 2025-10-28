@@ -4,13 +4,14 @@ from datetime import timedelta
 import pytest
 import pytest_asyncio
 from redis.asyncio import Redis
-from sqlalchemy import create_engine
+from sqlalchemy import create_engine, delete
 from sqlmodel import SQLModel, Session, select
 from starlette.testclient import TestClient
 from testcontainers.postgres import PostgresContainer
 from testcontainers.redis import RedisContainer
 
-from app.database.models import UserDB, UserRole
+from app.database.models import UserDB, UserRole, StepDB, IngredientDB, RecipeDB, IngredientNameDB, UnitDB, \
+    RecipeLikeDislikeDB, TagDB, PictureDB, RecipeTagLinkDB
 from app.helpers.auth_helpers import UserData
 
 
@@ -82,7 +83,21 @@ def session(engine):
     """Provide a DB session for each test."""
     with Session(engine) as s:
         SQLModel.metadata.create_all(engine)
-        yield s
+        try:
+            yield s
+        finally:
+            # Clean up all recipe-related tables but keep users
+            s.exec(delete(RecipeTagLinkDB))
+            s.exec(delete(RecipeLikeDislikeDB))
+            s.exec(delete(StepDB))
+            s.exec(delete(IngredientDB))
+            s.exec(delete(TagDB))
+            s.exec(delete(PictureDB))
+            s.exec(delete(RecipeDB))
+            s.exec(delete(IngredientNameDB))
+            s.exec(delete(UnitDB))
+
+            s.commit()
 
 
 @pytest.fixture

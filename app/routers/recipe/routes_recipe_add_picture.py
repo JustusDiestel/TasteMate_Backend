@@ -21,11 +21,11 @@ from ...helpers.recipe_helper import PictureIdResponse
     tags=["recipe"],
     summary=f"Upload recipe pictures to {PROJECT_NAME}",
     description=(
-            "Upload one or more pictures for a recipe. "
-            f"A recipe may have up to {MAX_IMAGES_PER_RECIPE} pictures total. "
-            "Each file must be a JPG, PNG, or WEBP image, "
-            f"and may not exceed {MAX_IMAGE_SIZE / (1024 * 1024):.0f} MB. "
-            "Files are saved to the server and linked to the recipe."
+        "Upload one or more pictures for a recipe. "
+        f"A recipe may have up to {MAX_IMAGES_PER_RECIPE} pictures total. "
+        "Each file must be a JPG, PNG, or WEBP image, "
+        f"and may not exceed {MAX_IMAGE_SIZE / (1024 * 1024):.0f} MB. "
+        "Files are saved to the server and linked to the recipe."
     ),
     response_model=List[PictureIdResponse],
     responses={
@@ -38,11 +38,11 @@ from ...helpers.recipe_helper import PictureIdResponse
 )
 @limiter.limit("10/minute")
 async def upload_pictures(
-        session: SessionDep,
-        user: user_dep,
-        request: Request,
-        recipe_id: int,
-        files: list[UploadFile] = File(..., description="One or more image files"),
+    session: SessionDep,
+    user: user_dep,
+    request: Request,
+    recipe_id: int,
+    files: list[UploadFile] = File(..., description="One or more image files"),
 ) -> List[PictureIdResponse]:
     # --- check recipe ownership ---
     recipe = session.scalar(select(RecipeDB).where(RecipeDB.id == recipe_id, RecipeDB.user_id == user.id))

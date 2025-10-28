@@ -1,4 +1,5 @@
 from datetime import datetime, timezone
+from typing import List
 
 from sqlalchemy.exc import IntegrityError
 from sqlmodel import select
@@ -10,7 +11,7 @@ from . import router
 from ...database.models import SessionDep, RecipeDB, TagDB, IngredientNameDB, UnitDB, IngredientDB, StepDB
 from ...dependencies import PROJECT_NAME, limiter
 from ...helpers.auth_helpers import user_dep
-from ...helpers.recipe_helper import RecipeIdResponse, RecipeCreate
+from ...helpers.recipe_helper import RecipeIdResponse, RecipeCreate, TagCreate, IngredientCreate, StepCreate
 
 
 @router.post(
@@ -19,9 +20,9 @@ from ...helpers.recipe_helper import RecipeIdResponse, RecipeCreate
     summary=f"Add a new recipe to {PROJECT_NAME} for the logged user",
     response_model=RecipeIdResponse,
     description=(
-            "Create a new recipe entry including its title, description, steps, ingredients, and tags. "
-            "Pictures are uploaded separately via `/recipes/{id}/pictures`. "
-            "If any referenced ingredient, unit, or tag already exists, it will be reused."
+        "Create a new recipe entry including its title, description, steps, ingredients, and tags. "
+        "Pictures are uploaded separately via `/recipes/{id}/pictures`. "
+        "If any referenced ingredient, unit, or tag already exists, it will be reused."
     ),
     responses={
         status.HTTP_409_CONFLICT: {
@@ -34,10 +35,10 @@ from ...helpers.recipe_helper import RecipeIdResponse, RecipeCreate
 )
 @limiter.limit("10/minute")
 async def add_recipe(
-        recipe_data: RecipeCreate,
-        session: SessionDep,
-        request: Request,
-        user: user_dep,
+    recipe_data: RecipeCreate,
+    session: SessionDep,
+    request: Request,
+    user: user_dep,
 ) -> RecipeIdResponse:
     # --- check if recipe already exists ---
     existing_recipe = session.scalar(
@@ -62,7 +63,37 @@ async def add_recipe(
     # --- handle tags (reuse existing) ---
     if recipe_data.tags is None:
         recipe_data.tags = []
-    for tag in recipe_data.tags:
+
+    add_tags_to_recipe(session, recipe, recipe_data.tags)
+
+    # --- handle ingredients (reuse units/names) ---
+
+    add_ingredients_to_recipe(session, recipe, recipe_data.ingredients)
+
+    # --- add steps ---
+    add_steps_to_recipe(session, recipe, recipe_data.steps)
+
+    try:
+        session.commit()
+        session.refresh(recipe)
+    except IntegrityError:
+        session.rollback()
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="A duplicate entry (recipe, tag, or ingredient) caused a conflict.",
+        )
+
+    if recipe.id is None:
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail="Recipe ID was None after creation.",
+        )
+
+    return RecipeIdResponse(recipe_id=recipe.id)
+
+
+def add_tags_to_recipe(session: SessionDep, recipe: RecipeDB, tags: List[TagCreate]) -> None:
+    for tag in tags:
         tag_db = session.exec(select(TagDB).where(TagDB.name == tag.name)).first()
         if not tag_db:
             tag_db = TagDB(name=tag.name)
@@ -72,8 +103,9 @@ async def add_recipe(
         if tag_db not in recipe.tags:
             recipe.tags.append(tag_db)
 
-    # --- handle ingredients (reuse units/names) ---
-    for ing in recipe_data.ingredients:
+
+def add_ingredients_to_recipe(session: SessionDep, recipe: RecipeDB, ings: List[IngredientCreate]) -> None:
+    for ing in ings:
         # Reuse or create IngredientName and Unit
         name = session.exec(select(IngredientNameDB).where(IngredientNameDB.name == ing.name)).first()
         if not name:
@@ -97,29 +129,12 @@ async def add_recipe(
                 if ing_ex.name == ingredient.name:
                     ing_ex.amount += ingredient.amount
 
-    # --- add steps ---
-    for step_data in recipe_data.steps:
+
+def add_steps_to_recipe(session: SessionDep, recipe: RecipeDB, steps: List[StepCreate]) -> None:
+    for step_data in steps:
         step = StepDB(
             number=step_data.number,
             description=step_data.description,
             time_minutes=step_data.time_minutes,
         )
         recipe.steps.append(step)
-
-    try:
-        session.commit()
-        session.refresh(recipe)
-    except IntegrityError:
-        session.rollback()
-        raise HTTPException(
-            status_code=status.HTTP_409_CONFLICT,
-            detail="A duplicate entry (recipe, tag, or ingredient) caused a conflict.",
-        )
-
-    if recipe.id is None:
-        raise HTTPException(
-            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail="Recipe ID was None after creation.",
-        )
-
-    return RecipeIdResponse(recipe_id=recipe.id)

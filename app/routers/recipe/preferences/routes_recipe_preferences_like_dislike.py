@@ -18,11 +18,11 @@ from . import router
     tags=["recipe"],
     summary="Like/Dislike a Recipe",
     description=(
-            "Use POST for initial like/dislike and PUT to update an existing one. "
-            "Set or update the user's reaction (like or dislike) to a specific recipe. "
-            "If the user has already reacted, the existing status will be updated. "
-            "A user can only have one reaction per recipe. "
-            "Valid actions: 'like' or 'dislike'."
+        "Use POST for initial like/dislike and PUT to update an existing one. "
+        "Set or update the user's reaction (like or dislike) to a specific recipe. "
+        "If the user has already reacted, the existing status will be updated. "
+        "A user can only have one reaction per recipe. "
+        "Valid actions: 'like' or 'dislike'."
     ),
     responses={
         status.HTTP_404_NOT_FOUND: {"description": "Recipe found"},
@@ -30,11 +30,11 @@ from . import router
 )
 @limiter.limit("60/minute")
 async def set_recipe_like_status(
-        action: LikeStatus,
-        recipe_id: int,
-        request: Request,
-        session: SessionDep,
-        user: user_dep,
+    action: LikeStatus,
+    recipe_id: int,
+    request: Request,
+    session: SessionDep,
+    user: user_dep,
 ) -> SimpleMessage:
     # --- check recipe ownership ---
     recipe = session.scalar(select(RecipeDB).where(RecipeDB.id == recipe_id))

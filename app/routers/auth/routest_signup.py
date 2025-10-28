@@ -28,9 +28,9 @@ class SignupFormData(BaseModel):
     summary=f"Sign up for {PROJECT_NAME}",
     response_model=SimpleMessage,
     description=f"Signup with email and if it's not yet present, you'll receive an email confirmation link, "
-                f"where you can then set your password. The redirect url is built as follows {FRONTEND_URL}"
-                f"<redirect_path><token>. "
-                f"The redirect path should be the path of the frontend that handles setting the password",
+    f"where you can then set your password. The redirect url is built as follows {FRONTEND_URL}"
+    f"<redirect_path><token>. "
+    f"The redirect path should be the path of the frontend that handles setting the password",
     responses={
         status.HTTP_409_CONFLICT: {
             "description": "Email/Name already in use",
@@ -42,7 +42,7 @@ class SignupFormData(BaseModel):
 )
 @limiter.limit("10/hour")
 async def signup(
-        form: Annotated[SignupFormData, Form()], request: Request, session: SessionDep, redis_client: RedisDep
+    form: Annotated[SignupFormData, Form()], request: Request, session: SessionDep, redis_client: RedisDep
 ) -> SimpleMessage:
     if not is_valid_username(form.name):
         raise HTTPException(status_code=422, detail="Username darf nur buchstaben, Zahlen und - und _ haben")
