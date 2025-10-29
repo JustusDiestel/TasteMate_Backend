@@ -54,7 +54,7 @@ def create_recipe_with_assets(session, test_user):
 def test_delete_recipe_success(session, logged_in_client, test_user):
     recipe, dir_path = create_recipe_with_assets(session, test_user)
 
-    resp = logged_in_client.delete("/recipes/delete", params={"recipe_id": recipe.id})
+    resp = logged_in_client.delete(f"/recipes/delete/{recipe.id}")
     assert resp.status_code == 200
     data = resp.json()
     assert "message" in data
@@ -69,7 +69,7 @@ def test_delete_recipe_success(session, logged_in_client, test_user):
 
 
 def test_delete_recipe_not_found(logged_in_client):
-    resp = logged_in_client.delete("/recipes/delete", params={"recipe_id": 9999999})
+    resp = logged_in_client.delete(f"/recipes/delete/{999999}")
     assert resp.status_code == 404
     data = resp.json()
     assert data.get("detail") == "Recipe not found"

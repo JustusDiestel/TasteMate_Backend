@@ -1,10 +1,10 @@
+from typing import List
+
 from sqlalchemy.exc import IntegrityError
 from sqlmodel import select
 from starlette import status
 from starlette.exceptions import HTTPException
 from starlette.requests import Request
-from typing import List
-
 
 from app.database.models import SessionDep, RecipeDB, IngredientDB, StepDB
 from app.dependencies import PROJECT_NAME, limiter
@@ -15,7 +15,7 @@ from . import router
 
 
 @router.put(
-    "/edit",
+    "/edit/{recipe_id}",
     tags=["recipe"],
     summary=f"Edit a specific recipe from {PROJECT_NAME} for the logged user. "
     f"!Requires all Values, even the ones not changed!",
