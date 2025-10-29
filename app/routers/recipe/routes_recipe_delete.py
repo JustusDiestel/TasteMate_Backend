@@ -15,7 +15,7 @@ from . import router
 
 
 @router.delete(
-    "/delete",
+    "/delete/{recipe_id}",
     tags=["recipe"],
     summary=f"Delete a specific recipe from {PROJECT_NAME} for the logged user",
     response_model=SimpleMessage,

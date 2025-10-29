@@ -62,7 +62,7 @@ async def test_edit_recipe_success(session, logged_in_client, test_user):
     }
 
     # --- Send request ---
-    response = logged_in_client.put(f"/recipes/edit?recipe_id={recipe.id}", json=new_recipe_data)
+    response = logged_in_client.put(f"/recipes/edit/{recipe.id}", json=new_recipe_data)
     assert response.status_code == status.HTTP_200_OK
     data = response.json()
     assert data["recipe_id"] == recipe.id
@@ -110,6 +110,6 @@ async def test_edit_recipe_not_owned(session, logged_in_client, test_user):
         "steps": [],
     }
 
-    response = logged_in_client.put(f"/recipes/edit?recipe_id={recipe.id}", json=edit_data)
+    response = logged_in_client.put(f"/recipes/edit/{recipe.id}", json=edit_data)
     assert response.status_code == status.HTTP_404_NOT_FOUND
     assert "ownership" in response.json()["detail"]

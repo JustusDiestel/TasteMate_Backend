@@ -15,7 +15,7 @@ from . import router
 @router.api_route(
     "/{action}/{recipe_id}",
     methods=["POST", "PUT"],
-    tags=["recipe"],
+    tags=["preferences"],
     summary="Like/Dislike a Recipe",
     description=(
         "Use POST for initial like/dislike and PUT to update an existing one. "
@@ -25,7 +25,7 @@ from . import router
         "Valid actions: 'like' or 'dislike'."
     ),
     responses={
-        status.HTTP_404_NOT_FOUND: {"description": "Recipe found"},
+        status.HTTP_404_NOT_FOUND: {"description": "Recipe not found"},
     },
 )
 @limiter.limit("60/minute")

@@ -18,6 +18,7 @@ from app.routers.auth import router as auth_router
 from app.routers.auth.password import router as password_router
 from app.routers.recipe import router as recipe_router
 from app.routers.recipe.preferences import router as recipe_preferences_router
+from app.routers.recipe.preferences.history import router as history_router
 from app.routers.recipe.search import router as recipe_search_router
 from app.routers.user import router as user_router
 
@@ -59,6 +60,14 @@ def custom_openapi() -> dict[str, Any]:
         {
             "name": "recipe",
             "description": "🥘‍ Recipes",
+        },
+        {
+            "name": "preferences",
+            "description": "❤️‍ Recipe Preferences",
+        },
+        {
+            "name": "history",
+            "description": "🕖 Like/Dislike History",
         },
         {
             "name": "search",
@@ -127,6 +136,7 @@ app.include_router(recipe_search_router)
 app.include_router(auth_router)
 app.include_router(password_router)
 app.include_router(user_router)
+app.include_router(history_router)
 app.include_router(admin_router)
 
 
