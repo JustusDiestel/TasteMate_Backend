@@ -121,6 +121,26 @@ def test_user(session):
     return user
 
 
+@pytest.fixture
+def admin_user(session):
+    """Return an existing test user or create a new one if not present."""
+    existing_user = session.scalar(select(UserDB).where(UserDB.email == "test-admin@example.com"))
+
+    if existing_user:
+        return existing_user
+
+    user = UserDB(
+        email="test-admin@example.com",
+        name="testuser.admin",
+        password="fakehash",
+        role=UserRole.ADMIN,
+    )
+    session.add(user)
+    session.commit()
+    session.refresh(user)
+    return user
+
+
 @pytest_asyncio.fixture
 async def logged_in_client(session, redis_client, test_user, app):
     """Creates a normal TestClient with a valid Redis auth session."""
@@ -134,4 +154,20 @@ async def logged_in_client(session, redis_client, test_user, app):
 
     with TestClient(app) as client:
         client.headers.update({"Authorization": "Bearer authtoken123"})
+        yield client
+
+
+@pytest_asyncio.fixture
+async def logged_in_admin_client(session, redis_client, admin_user, app):
+    """Creates a normal TestClient with a valid Redis auth session."""
+
+    user_data = UserData(id=admin_user.user_id, name=admin_user.name, role=admin_user.role)
+    await redis_client.setex(
+        "session:access:authtoken123-admin",
+        timedelta(minutes=10000),
+        user_data.model_dump_json(),
+    )
+
+    with TestClient(app) as client:
+        client.headers.update({"Authorization": "Bearer authtoken123-admin"})
         yield client

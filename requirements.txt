@@ -24,4 +24,5 @@ pytest-env==1.2.0
 uvicorn
 annotated-types~=0.7.0
 pydantic_core~=2.41.4
-pillow
+pillow~=12.0.0
+psutil~=7.1.2
