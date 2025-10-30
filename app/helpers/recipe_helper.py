@@ -69,3 +69,10 @@ class RecipeDetail(BaseModel):
     ingredients: List[IngredientCreate]
     tags: Optional[List[TagCreate]] = None
     likes: int
+
+
+class RecipeSearchRequest(BaseModel):
+    keywords: Optional[str] = None
+    tags: Optional[List[str]] = None
+    ingredients: Optional[List[str]] = None
+    total_Likes: Optional[int] = None
