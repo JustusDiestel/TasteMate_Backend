@@ -15,9 +15,9 @@ from ...helpers.general_helpers import SimpleMessage
     tags=["recipe"],
     summary="Delete picture from recipe",
     description=(
-            "Delete one pictures from a recipe (only by owner). "
-            "Each file must be a JPG, PNG, or WEBP image, "
-            "Files are saved on the server and linked to the recipe."
+        "Delete one pictures from a recipe (only by owner). "
+        "Each file must be a JPG, PNG, or WEBP image, "
+        "Files are saved on the server and linked to the recipe."
     ),
     response_model=SimpleMessage,
     responses={
@@ -25,10 +25,10 @@ from ...helpers.general_helpers import SimpleMessage
     },
 )
 async def delete_picture(
-        session: SessionDep,
-        user: user_dep,
-        recipe_id: int,
-        picture_id: int,
+    session: SessionDep,
+    user: user_dep,
+    recipe_id: int,
+    picture_id: int,
 ) -> SimpleMessage:
 
     recipe = session.scalar(select(RecipeDB).where(RecipeDB.id == recipe_id, RecipeDB.user_id == user.id))

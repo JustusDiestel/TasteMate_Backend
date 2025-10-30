@@ -16,9 +16,9 @@ from . import router
     response_model=RecipeDetail,
 )
 async def get_recipe_by_id(
-        recipe_id: int,
-        session: SessionDep,
-        user: user_dep,
+    recipe_id: int,
+    session: SessionDep,
+    user: user_dep,
 ) -> RecipeDetail:
     return build_recipe_detail(session, recipe_id)
 
