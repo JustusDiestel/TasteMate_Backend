@@ -7,7 +7,8 @@ from app.database.models import (
     IngredientDB,
     IngredientNameDB,
     UnitDB,
-    StepDB, UserDB,
+    StepDB,
+    UserDB,
 )
 
 

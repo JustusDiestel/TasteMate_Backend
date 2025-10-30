@@ -1,3 +1,4 @@
+from datetime import datetime
 from typing import List, Optional, Annotated
 
 from annotated_types import Ge, Le, Gt
@@ -69,6 +70,16 @@ class RecipeDetail(BaseModel):
     ingredients: List[IngredientCreate]
     tags: Optional[List[TagCreate]] = None
     likes: int
+
+
+class LikeResponse(BaseModel):
+    recipe_id: int
+    liked: bool
+    date: datetime
+
+
+class LikeHistory(BaseModel):
+    LikeResponses: List[LikeResponse]
 
 
 class RecipeSearchRequest(BaseModel):
