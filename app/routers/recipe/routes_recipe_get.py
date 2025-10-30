@@ -20,6 +20,23 @@ async def get_recipe_by_id(
         session: SessionDep,
         user: user_dep,
 ) -> RecipeDetail:
+    return build_recipe_detail(session, recipe_id)
+
+
+def get_like_count(session: Session, recipe_id: int) -> int:
+    stmt = (
+        select(func.count())
+        .select_from(RecipeLikeDislikeDB)
+        .where(
+            RecipeLikeDislikeDB.recipe_id == recipe_id,
+            RecipeLikeDislikeDB.like_status == LikeStatus.LIKE
+        )
+    )
+    result = session.exec(stmt).one()
+    return result or 0
+
+
+def build_recipe_detail(session: Session, recipe_id: int) -> RecipeDetail:
     recipe = session.exec(select(RecipeDB).where(RecipeDB.id == recipe_id)).first()
     if not recipe:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Recipe not found")
@@ -62,16 +79,3 @@ async def get_recipe_by_id(
         steps=steps,
         likes=like_count,
     )
-
-
-def get_like_count(session: Session, recipe_id: int) -> int:
-    stmt = (
-        select(func.count())
-        .select_from(RecipeLikeDislikeDB)
-        .where(
-            RecipeLikeDislikeDB.recipe_id == recipe_id,
-            RecipeLikeDislikeDB.like_status == LikeStatus.LIKE
-        )
-    )
-    result = session.exec(stmt).one()
-    return result or 0
