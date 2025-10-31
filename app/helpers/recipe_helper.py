@@ -72,6 +72,21 @@ class RecipeDetail(BaseModel):
     likes: int
 
 
+class FavoriteRecipePreview(BaseModel):
+    id: int
+    title: str
+    image_url: str | None
+    tags: list[str]
+
+
+class RecipePreview(BaseModel):
+    id: int
+    title: str
+    image_url: str | None
+    tags: list[str]
+    short_description: str | None = None
+
+
 class LikeResponse(BaseModel):
     recipe_id: int
     liked: bool
