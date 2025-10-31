@@ -5,11 +5,12 @@ from typing import Annotated
 
 from fastapi import Form
 from pydantic import BaseModel, StringConstraints
+from sqlmodel import select
 from starlette import status
 from starlette.exceptions import HTTPException
 from starlette.requests import Request
 
-from app.database.models import SessionDep
+from app.database.models import SessionDep, BannedEmail
 from app.dependencies import PROJECT_NAME, FRONTEND_URL, limiter, RedisDep, SET_LINK_LIFETIME_MINUTES
 from app.helpers.auth_helpers import is_valid_username, is_email, get_user_by_email, get_user_by_name
 from app.helpers.general_helpers import SimpleMessage, send_email
@@ -48,6 +49,8 @@ async def signup(
         raise HTTPException(status_code=422, detail="Username darf nur buchstaben, Zahlen und - und _ haben")
     if not is_email(form.email):
         raise HTTPException(status_code=422, detail="Ungültige E-Mail")
+    if session.scalar(select(BannedEmail).where(BannedEmail.email == form.email)):
+        raise HTTPException(status_code=403, detail="Diese E-Mail ist gesperrt.")
 
     if get_user_by_email(form.email, session):
         raise HTTPException(status_code=409, detail="Email wird bereits genutzt")

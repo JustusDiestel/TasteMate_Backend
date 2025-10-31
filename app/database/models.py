@@ -34,7 +34,6 @@ class UserDB(SQLModel, table=True):
     password: str = Field(nullable=False)
     role: UserRole = Field(default=UserRole.USER, nullable=False)
 
-
 ############################ Recipe Model #############################
 
 
@@ -151,3 +150,8 @@ def get_session() -> Generator[Session, Any, None]:
 
 
 SessionDep = Annotated[Session, Depends(get_session)]
+
+
+class BannedEmail(SQLModel, table=True):
+    id: int | None = Field(default=None, primary_key=True)
+    email: str = Field(unique=True, index=True)
