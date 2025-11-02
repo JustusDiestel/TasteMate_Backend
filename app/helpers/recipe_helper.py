@@ -102,3 +102,7 @@ class RecipeSearchRequest(BaseModel):
     tags: Optional[List[str]] = None
     ingredients: Optional[List[str]] = None
     total_Likes: Optional[int] = None
+
+
+class LikeFeed(BaseModel):
+    LikeFeed: List[int]

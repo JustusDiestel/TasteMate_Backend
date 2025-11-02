@@ -23,9 +23,9 @@ from ...helpers.auth_helpers import admin_dep, FullUserData
 )
 @limiter.limit("60/minute")
 async def login_for_access_token(
-        request: Request,
-        session: SessionDep,
-        admin_user: admin_dep,
+    request: Request,
+    session: SessionDep,
+    admin_user: admin_dep,
 ) -> List[FullUserData]:
     return list(map(lambda x: convert_db_to_model(x), session.exec(select(UserDB)).all()))
 

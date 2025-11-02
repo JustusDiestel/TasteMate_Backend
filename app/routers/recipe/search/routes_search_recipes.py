@@ -63,9 +63,6 @@ async def search_recipes(
 
     # Nach Like-Zahl filtern
     if request.total_Likes:
-        recipes = [
-            r for r in recipes
-            if get_like_count(session, r.id or 0) >= request.total_Likes
-        ]
+        recipes = [r for r in recipes if get_like_count(session, r.id or 0) >= request.total_Likes]
 
     return [build_recipe_detail(session, r.id or 0) for r in recipes]  # Wer das ließt hats weit gebracht

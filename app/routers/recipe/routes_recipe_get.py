@@ -27,10 +27,7 @@ def get_like_count(session: Session, recipe_id: int) -> int:
     stmt = (
         select(func.count())
         .select_from(RecipeLikeDislikeDB)
-        .where(
-            RecipeLikeDislikeDB.recipe_id == recipe_id,
-            RecipeLikeDislikeDB.like_status == LikeStatus.LIKE
-        )
+        .where(RecipeLikeDislikeDB.recipe_id == recipe_id, RecipeLikeDislikeDB.like_status == LikeStatus.LIKE)
     )
     result = session.exec(stmt).one()
     return result or 0
