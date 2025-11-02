@@ -9,5 +9,5 @@ from . import (
     routes_recipe_get,
     routes_recipe_get_picture,
     routes_recipe_delete,
-    routes_recipe_delete_single_picture
+    routes_recipe_delete_single_picture,
 )

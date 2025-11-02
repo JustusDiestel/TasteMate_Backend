@@ -9,23 +9,18 @@ from app.helpers.general_helpers import SimpleMessage
 from . import router
 
 
-@router.delete("/clear",
-               tags=["history"],
-               summary="Clear Like/Dislike History",
-               description=(
-                       "Clear the user's entire like/dislike history for recipes."
-               )
-               )
+@router.delete(
+    "/clear",
+    tags=["history"],
+    summary="Clear Like/Dislike History",
+    description=("Clear the user's entire like/dislike history for recipes."),
+)
 @limiter.limit("1/minute")
 async def clear_like_dislike_history(
-        request: Request,
-        session: SessionDep,
-        user: user_dep,
+    request: Request,
+    session: SessionDep,
+    user: user_dep,
 ) -> SimpleMessage:
-    session.exec(
-        delete(RecipeLikeDislikeDB).where(
-            cast(RecipeLikeDislikeDB.user_id, Integer) == user.id
-        )
-    )
+    session.exec(delete(RecipeLikeDislikeDB).where(cast(RecipeLikeDislikeDB.user_id, Integer) == user.id))
     session.commit()
     return SimpleMessage(message="Like/Dislike history cleared")
