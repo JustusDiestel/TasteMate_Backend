@@ -28,8 +28,7 @@ def test_search_recipes_by_keyword(logged_in_client, session):
     assert resp_like.status_code == status.HTTP_200_OK
 
     # Suche über Stichwort
-    search_body = {"keywords": "Pasta"}
-    resp_search = logged_in_client.post("/recipes/search/recipe", json=search_body)
+    resp_search = logged_in_client.get("/recipes/search/recipe?keywords=Pasta")
     assert resp_search.status_code == status.HTTP_200_OK, resp_search.text
 
     results = resp_search.json()
@@ -55,8 +54,7 @@ def test_search_recipes_by_tag(logged_in_client, session):
 
     logged_in_client.post(f"/recipes/preferences/like/{recipe_id}")
 
-    search_body = {"tags": ["Drink"]}
-    resp_search = logged_in_client.post("/recipes/search/recipe", json=search_body)
+    resp_search = logged_in_client.get("/recipes/search/recipe?tags=Drink")
     assert resp_search.status_code == status.HTTP_200_OK
     data = resp_search.json()
 
@@ -81,8 +79,7 @@ def test_search_recipes_by_ingredient(logged_in_client, session):
 
     logged_in_client.post(f"/recipes/preferences/like/{recipe_id}")
 
-    search_body = {"ingredients": ["Schokolade"]}
-    resp_search = logged_in_client.post("/recipes/search/recipe", json=search_body)
+    resp_search = logged_in_client.get("/recipes/search/recipe?ingredients=Schokolade")
     assert resp_search.status_code == status.HTTP_200_OK
 
     results = resp_search.json()
@@ -94,7 +91,6 @@ def test_search_recipes_by_ingredient(logged_in_client, session):
 def test_search_recipes_no_results(logged_in_client, session):
     """Kein Treffer bei Suchkriterien."""
 
-    search_body = {"keywords": "NichtVorhanden"}
-    resp_search = logged_in_client.post("/recipes/search/recipe", json=search_body)
+    resp_search = logged_in_client.get("/recipes/search/recipe?keywords=NichtVorhanden")
     assert resp_search.status_code == status.HTTP_200_OK
     assert resp_search.json() == []

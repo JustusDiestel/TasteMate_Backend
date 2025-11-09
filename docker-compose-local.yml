@@ -1,0 +1,38 @@
+services:
+  tastemate:
+    build: .
+    container_name: tastemate-${CONTAINER_SUFFIX}
+    env_file: .env-local
+    restart: always
+    ports:
+      - "8991:8000"
+    volumes:
+      - ./recipe:/recipe
+    depends_on:
+      - db
+      - redis
+
+  db:
+    image: postgres:15-alpine
+    restart: always
+    ports:
+      - "5432:5432"
+    environment:
+      - POSTGRES_USER=postgres
+      - POSTGRES_PASSWORD=password
+      - POSTGRES_DB=tastemate
+    volumes:
+      - postgres_data:/var/lib/postgresql/data/
+
+  redis:
+    image: redis:6.2-alpine
+    restart: always
+    ports:
+      - '6379:6379'
+    command: redis-server --save 20 1 --loglevel warning --requirepass password
+    volumes:
+      - cache:/data
+
+volumes:
+  postgres_data:
+  cache:
