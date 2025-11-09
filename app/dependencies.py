@@ -10,7 +10,14 @@ from slowapi import Limiter
 from slowapi.util import get_remote_address
 from starlette.requests import Request
 
-PROJECT_NAME = "TasteMate"
+BRANCH_NAME = os.getenv("BRANCH_NAME", "main")
+
+project_base = os.getenv("PROJECT_NAME", "TasteMate")
+
+if BRANCH_NAME == "main":
+    PROJECT_NAME = project_base
+else:
+    PROJECT_NAME = f"{project_base} ({BRANCH_NAME})"
 FRONTEND_URL = os.getenv("FRONTEND_URL", "http://localhost")  # for CORS rule
 DATABASE_URL = os.getenv("DATABASE_URL", "postgresql+psycopg2://postgres:password@localhost:5432/tastemate")
 REDIS_URL = os.getenv("REDIS_URL", "redis://localhost:6379")
