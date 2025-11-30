@@ -65,6 +65,7 @@ def app():
 @pytest.fixture(scope="session")
 def client(app):
     with TestClient(app) as c:
+        c.headers.update({"X-API-Key": os.getenv("API_KEY")})
         yield c
 
 
@@ -164,6 +165,7 @@ async def logged_in_client(session, redis_client, test_user, app):
     )
 
     with TestClient(app) as client:
+        client.headers.update({"X-API-Key": os.getenv("API_KEY")})
         client.headers.update({"Authorization": "Bearer authtoken123"})
         yield client
 
@@ -180,5 +182,6 @@ async def logged_in_admin_client(session, redis_client, admin_user, app):
     )
 
     with TestClient(app) as client:
+        client.headers.update({"X-API-Key": os.getenv("API_KEY")})
         client.headers.update({"Authorization": "Bearer authtoken123-admin"})
         yield client

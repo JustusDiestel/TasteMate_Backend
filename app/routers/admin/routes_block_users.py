@@ -1,10 +1,9 @@
 from fastapi import HTTPException
+from sqlmodel import select
 from starlette import status
 
 from . import router
 from ...database.models import UserDB, RecipeDB, SessionDep, BannedEmail
-from sqlmodel import select
-
 from ...helpers.admin_helpers import BlockedUserInformation
 from ...helpers.auth_helpers import admin_dep
 
@@ -26,9 +25,7 @@ async def ban_user(
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="User not found")
 
     # Strohmann-User holen
-    placeholder_user = session.exec(
-        select(UserDB).where(UserDB.email == "deleted@system.local")
-    ).first()
+    placeholder_user = session.exec(select(UserDB).where(UserDB.email == "deleted@system.local")).first()
 
     if not placeholder_user:
         placeholder_user = UserDB(

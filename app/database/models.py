@@ -34,6 +34,7 @@ class UserDB(SQLModel, table=True):
     password: str = Field(nullable=False)
     role: UserRole = Field(default=UserRole.USER, nullable=False)
 
+
 ############################ Recipe Model #############################
 
 

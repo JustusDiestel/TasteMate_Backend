@@ -1,6 +1,6 @@
 import pytest
-from starlette import status
 from sqlmodel import Session
+from starlette import status
 
 from app.database.models import RecipeDB, RecipeLikeDislikeDB, LikeStatus
 
@@ -25,7 +25,7 @@ def test_get_swipe_feed_returns_unliked_recipes(logged_in_client, session, sampl
     session.add(liked)
     session.commit()
 
-    response = logged_in_client.get("/user/user?limit=5")
+    response = logged_in_client.get("/user/swipefeed?limit=5")
     assert response.status_code == status.HTTP_200_OK
     data = response.json()
 
@@ -36,7 +36,7 @@ def test_get_swipe_feed_returns_unliked_recipes(logged_in_client, session, sampl
 
 def test_get_swipe_feed_limit_parameter(logged_in_client, session, sample_recipes):
     """Der limit-Parameter wird berücksichtigt."""
-    response = logged_in_client.get("/user/user?limit=2")
+    response = logged_in_client.get("/user/swipefeed?limit=2")
     assert response.status_code == status.HTTP_200_OK
     data = response.json()
     assert len(data["LikeFeed"]) == 2
@@ -54,11 +54,11 @@ def test_get_swipe_feed_no_unliked_recipes(logged_in_client, session, sample_rec
         )
     session.commit()
 
-    response = logged_in_client.get("/user/user")
+    response = logged_in_client.get("/user/swipefeed")
     assert response.status_code == status.HTTP_204_NO_CONTENT
 
 
 def test_get_swipe_feed_empty_db(logged_in_client, session):
     """Wenn keine Rezepte existieren, kommt 204."""
-    response = logged_in_client.get("/user/user")
+    response = logged_in_client.get("/user/swipefeed")
     assert response.status_code == status.HTTP_204_NO_CONTENT

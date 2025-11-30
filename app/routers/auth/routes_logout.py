@@ -2,6 +2,7 @@ import json
 from typing import Annotated
 
 from fastapi import Header
+from starlette import status
 from starlette.exceptions import HTTPException
 
 from . import router
@@ -10,12 +11,17 @@ from ...helpers.auth_helpers import revoke_redis_session
 from ...helpers.general_helpers import SimpleMessage
 
 
-@router.post(
+@router.delete(
     "/logout",
     tags=["auth"],
     summary=f"Log user out of {PROJECT_NAME}",
     response_model=SimpleMessage,
     description="Log out of the application. Deletes all login tokens from this session",
+    responses={
+        status.HTTP_401_UNAUTHORIZED: {
+            "description": "Invalid refresh token",
+        },
+    },
 )
 async def do_logout(
     refresh_token: Annotated[str, Header(max_length=250)],

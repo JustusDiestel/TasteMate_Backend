@@ -23,9 +23,7 @@ from . import router
     "/recipe",
     tags=["search"],
     summary="Search Recipes",
-    description=(
-            "Search for recipes based on keywords, tags, ingredients, and minimum like count."
-    ),
+    description=("Search for recipes based on keywords, tags, ingredients, and minimum like count."),
     response_model=List[RecipeDetail],
 )
 @limiter.limit("60/minute")

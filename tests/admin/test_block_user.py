@@ -1,6 +1,7 @@
 from sqlmodel import select
 from starlette import status
 from werkzeug.security import generate_password_hash
+
 from app.database.models import UserDB, RecipeDB, BannedEmail
 
 
@@ -8,9 +9,7 @@ def test_ban_user_deletes_and_transfers(client, session):
     """Testet, dass ein User gelöscht, seine Rezepte übertragen und seine E-Mail gesperrt wird."""
 
     # --- Strohmann-User sicherstellen ---
-    placeholder = session.exec(
-        select(UserDB).where(UserDB.email == "deleted@system.local")
-    ).first()
+    placeholder = session.exec(select(UserDB).where(UserDB.email == "deleted@system.local")).first()
     if not placeholder:
         placeholder = UserDB(
             email="deleted@system.local",
@@ -49,9 +48,7 @@ def test_ban_user_deletes_and_transfers(client, session):
     session.refresh(admin)
 
     # Login als Admin (API nutzt username, nicht email)
-    login_resp = client.post(
-        "/auth/login", data={"username": "admin", "password": "adminpw"}
-    )
+    login_resp = client.post("/auth/login", data={"username": "admin", "password": "adminpw"})
     assert login_resp.status_code == status.HTTP_200_OK, login_resp.text
     token = login_resp.json()["access_token"]
 
@@ -73,8 +70,6 @@ def test_ban_user_deletes_and_transfers(client, session):
     assert transferred_recipe.user_id == placeholder.user_id
 
     # --- Prüfen, ob E-Mail gesperrt wurde ---
-    banned_entry = session.exec(
-        select(BannedEmail).where(BannedEmail.email == "bantest@example.com")
-    ).first()
+    banned_entry = session.exec(select(BannedEmail).where(BannedEmail.email == "bantest@example.com")).first()
     assert banned_entry is not None
     assert data["banned_email"] == "bantest@example.com"
