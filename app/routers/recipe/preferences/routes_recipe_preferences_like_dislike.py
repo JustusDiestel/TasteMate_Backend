@@ -12,21 +12,27 @@ from app.helpers.general_helpers import SimpleMessage
 from . import router
 
 
-@router.api_route(
+@router.post(
     "/{action}/{recipe_id}",
-    methods=["POST", "PUT"],
     tags=["preferences"],
     summary="Like/Dislike a Recipe",
     description=(
-        "Use POST for initial like/dislike and PUT to update an existing one. "
-        "Set or update the user's reaction (like or dislike) to a specific recipe. "
-        "If the user has already reacted, the existing status will be updated. "
-        "A user can only have one reaction per recipe. "
+            "Create an initial like or dislike reaction to a recipe. "
         "Valid actions: 'like' or 'dislike'."
     ),
-    responses={
-        status.HTTP_404_NOT_FOUND: {"description": "Recipe not found"},
-    },
+    operation_id="createRecipePreference",
+    responses={status.HTTP_404_NOT_FOUND: {"description": "Recipe not found"}},
+)
+@router.put(
+    "/{action}/{recipe_id}",
+    tags=["preferences"],
+    summary="Update Like/Dislike Reaction",
+    description=(
+            "Update an existing like or dislike reaction to a recipe. "
+            "Valid actions: 'like' or 'dislike'."
+    ),
+    operation_id="updateRecipePreference",
+    responses={status.HTTP_404_NOT_FOUND: {"description": "Recipe not found"}},
 )
 @limiter.limit("60/minute")
 async def set_recipe_like_status(

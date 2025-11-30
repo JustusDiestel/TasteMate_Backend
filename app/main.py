@@ -7,12 +7,12 @@ from alembic import command
 from alembic.config import Config
 from fastapi import FastAPI, Header, HTTPException, Depends
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.openapi.utils import get_openapi
 from starlette import status
 from starlette.responses import RedirectResponse
 
 from app.database.models import create_all_tables
-from app.dependencies import PROJECT_NAME, FRONTEND_URL, get_logger, REDIS_PASSWORD, REDIS_URL, API_KEY
+from app.dependencies import FRONTEND_URL, get_logger, REDIS_PASSWORD, REDIS_URL, API_KEY
+from app.openapi_patch import patch_openapi
 from app.routers.admin import router as admin_router
 from app.routers.auth import router as auth_router
 from app.routers.auth.password import router as password_router
@@ -26,61 +26,6 @@ from app.routers.user import router as user_router
 def run_alembic_upgrade() -> None:
     alembic_cfg = Config(os.path.join(os.path.dirname(__file__), "..", "alembic.ini"))
     command.upgrade(alembic_cfg, "head")
-
-
-def custom_openapi() -> dict[str, Any]:
-    description = f"""
-    {PROJECT_NAME} helps you do awesome stuff.
-    """
-
-    if app.openapi_schema:
-        return app.openapi_schema
-
-    openapi_schema = get_openapi(
-        title=PROJECT_NAME,
-        description=description,
-        summary="Simple Rezept Matching App",
-        version="0.0.1",
-        openapi_version="3.1.0",
-        routes=app.routes,
-    )
-    openapi_schema["tags"] = [
-        {
-            "name": "auth",
-            "description": "🔐 Authentication",
-        },
-        {
-            "name": "password",
-            "description": "🔑 Password",
-        },
-        {
-            "name": "user",
-            "description": "🙎‍♂️🙎‍♀️ User Information",
-        },
-        {
-            "name": "recipe",
-            "description": "🥘‍ Recipes",
-        },
-        {
-            "name": "preferences",
-            "description": "❤️‍ Recipe Preferences",
-        },
-        {
-            "name": "history",
-            "description": "🕖 Like/Dislike History",
-        },
-        {
-            "name": "search",
-            "description": "🔎 Search",
-        },
-        {
-            "name": "admin",
-            "description": "👨‍💻 Admin",
-        },
-    ]
-    openapi_schema["info"]["x-logo"] = {"url": "https://fastapi.tiangolo.com/img/logo-margin/logo-teal.png"}
-    app.openapi_schema = openapi_schema
-    return app.openapi_schema
 
 
 @asynccontextmanager
@@ -117,6 +62,7 @@ def verify_api_key(x_api_key: str = Header(...)) -> None:
 
 # INIT APP
 app = FastAPI(lifespan=lifespan, dependencies=[Depends(verify_api_key)])
+app.openapi_version = "3.0.4"
 
 app.add_middleware(
     CORSMiddleware,
@@ -130,8 +76,7 @@ app.add_middleware(
     allow_headers=["*"],  # <- allow all headers
 )
 
-app.openapi = custom_openapi  # type: ignore[method-assign]
-
+patch_openapi(app)
 
 # routers
 app.include_router(recipe_preferences_router)
