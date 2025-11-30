@@ -43,10 +43,11 @@ async def test_logout_clears_session(client, session, redis_client, test_user):
     access_key = f"session:access:{access_token}"
     assert await redis_client.exists(access_key)
     # Logout aufrufen
-    logout_resp = client.post(
+    logout_resp = client.delete(
         "/auth/logout", headers={"Authorization": f"Bearer {access_token}", "refresh-token": tokens["refresh_token"]}
     )
 
+    assert logout_resp.status_code == 200
     assert logout_resp.json().get("message") == "Erfolgreich abgemeldet"
 
     # Prüfen, ob Session gelöscht wurde

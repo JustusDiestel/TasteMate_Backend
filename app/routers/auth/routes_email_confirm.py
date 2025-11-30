@@ -7,25 +7,24 @@ from sqlalchemy.exc import SQLAlchemyError
 from starlette import status
 from starlette.exceptions import HTTPException
 from starlette.requests import Request
-from werkzeug.security import generate_password_hash
 
-from app.database.models import SessionDep, UserDB, UserRole
-from app.dependencies import limiter, RedisDep, get_logger
-from app.helpers.auth_helpers import get_user_by_email, get_user_by_name
-from app.helpers.general_helpers import SimpleMessage
 from . import router
+from ...database.models import SessionDep, UserDB, UserRole
+from ...dependencies import limiter, RedisDep, get_logger
+from ...helpers.auth_helpers import get_user_by_email, get_user_by_name
+from ...helpers.general_helpers import SimpleMessage
 
 
-class PasswordCreateFormData(BaseModel):
-    password: Annotated[str, StringConstraints(max_length=255)]
+class EmailConfirmFormData(BaseModel):
     token: Annotated[str, StringConstraints(max_length=255)]
+    code: str
 
 
 @router.post(
-    "/create",
-    tags=["password"],
-    summary="Set Password",
-    description="Sets password after it was requested. Requires the token from the email",
+    "/confirm",
+    tags=["auth"],
+    summary="Confirm Email",
+    description="Confirm E-Mail by entering Code. This will create your account",
     responses={
         status.HTTP_404_NOT_FOUND: {
             "description": "Token not Found",
@@ -36,10 +35,10 @@ class PasswordCreateFormData(BaseModel):
     },
 )
 @limiter.limit("1/minute")
-async def request_set_password(
-    form: Annotated[PasswordCreateFormData, Form()], request: Request, session: SessionDep, redis_client: RedisDep
+async def request_confirm_email(
+        form: Annotated[EmailConfirmFormData, Form()], request: Request, session: SessionDep, redis_client: RedisDep
 ) -> SimpleMessage:
-    reset_request = await redis_client.get(f"password_set:{form.token}")
+    reset_request = await redis_client.get(f"new_user:{form.token}")
 
     if not reset_request:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Token not found")
@@ -47,6 +46,11 @@ async def request_set_password(
     data = json.loads(reset_request)
     email = data["email"]
     name = data["name"]
+    code = data["code"]
+    password = data["password"]
+
+    if str(code).strip() != str(form.code).strip():
+        raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="Code does not match")
 
     if get_user_by_email(email, session):
         raise HTTPException(status_code=409, detail="Email wird schon verwendet")
@@ -55,7 +59,6 @@ async def request_set_password(
         raise HTTPException(status_code=409, detail="Username bereits vergeben")
 
     try:
-        password = generate_password_hash(form.password, method="scrypt")
         user = UserDB(email=email, name=name, password=password, role=UserRole.USER)
         session.add(user)
         session.commit()
@@ -64,6 +67,6 @@ async def request_set_password(
         session.rollback()
         raise HTTPException(status_code=500, detail=f"SQLAlchemyError beim Eintragen des neuen User: {str(err)}")
 
-    await redis_client.delete(f"password_set:{form.token}")
+    await redis_client.delete(f"new_user:{form.token}")
 
-    return SimpleMessage(message="Password wurde erfolgreich gesetzt.")
+    return SimpleMessage(message="Account wurde erfolgreich erstellt")

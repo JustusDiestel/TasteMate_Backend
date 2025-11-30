@@ -15,6 +15,7 @@ from ...helpers.auth_helpers import admin_dep
 
 # --- Response Models ---
 
+
 class CPUStatus(BaseModel):
     usage_percent: float
 
@@ -38,6 +39,7 @@ class MonitorResponse(BaseModel):
 
 
 # --- Endpoint ---
+
 
 @router.get(
     "/monitor",

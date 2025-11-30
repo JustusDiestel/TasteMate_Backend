@@ -1,12 +1,10 @@
-from starlette.requests import Request
 from fastapi import HTTPException
-
 from sqlmodel import select
 from starlette import status
+from starlette.requests import Request
 
 from app.database.models import RecipeLikeDislikeDB, RecipeDB
 from app.helpers.recipe_helper import LikeFeed
-
 from . import router
 from ...database.models import SessionDep
 from ...dependencies import limiter
@@ -14,13 +12,13 @@ from ...helpers.auth_helpers import user_dep
 
 
 @router.get(
-    "/user",
+    "/swipefeed",
     tags=["user"],
     summary="Load 5 (or limit)(if existing) not liked recipes, the user can swipe",
     description="Load not liked recipes, the user can swipe",
     response_model=LikeFeed,
 )
-@limiter.limit("20/minute")
+@limiter.limit("100/minute")
 async def get_swipe_feed(user: user_dep, request: Request, session: SessionDep, limit: int = 5) -> LikeFeed:
 
     # retrieve all recipes the user has liked

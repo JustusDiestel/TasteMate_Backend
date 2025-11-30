@@ -11,7 +11,7 @@ from werkzeug.security import check_password_hash
 from . import router
 from ...database.models import SessionDep, BannedEmail
 from ...dependencies import ACCESS_TOKEN_EXPIRE_MINUTES, REFRESH_TOKEN_EXPIRE_MINUTES, limiter, RedisDep
-from ...helpers.auth_helpers import Token, get_user_by_name, store_redis_session
+from ...helpers.auth_helpers import Token, get_user_by_name, store_redis_session, get_user_by_email
 
 
 @router.post(
@@ -21,6 +21,11 @@ from ...helpers.auth_helpers import Token, get_user_by_name, store_redis_session
     description=f"Login with email and password to get an access token "
     f"(expires after {round(ACCESS_TOKEN_EXPIRE_MINUTES / 60 / 24)} days) "
     f"and a refresh token (expires after {round(REFRESH_TOKEN_EXPIRE_MINUTES / 60 / 24)} days)",
+    responses={
+        status.HTTP_401_UNAUTHORIZED: {
+            "description": "Invalid Login",
+        },
+    },
 )
 @limiter.limit("3/minute")
 async def login_for_access_token(
@@ -31,6 +36,8 @@ async def login_for_access_token(
 ) -> Token:
     # Authenticate user
     user = get_user_by_name(form_data.username, session)
+    if not user:
+        user = get_user_by_email(form_data.username, session)
     if not user or not check_password_hash(user.password, form_data.password):
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Incorrect username or password")
 

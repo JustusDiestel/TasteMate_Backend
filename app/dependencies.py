@@ -18,6 +18,7 @@ if BRANCH_NAME == "main":
     PROJECT_NAME = project_base
 else:
     PROJECT_NAME = f"{project_base} ({BRANCH_NAME})"
+API_KEY = os.getenv("API_KEY", "TEST")
 FRONTEND_URL = os.getenv("FRONTEND_URL", "http://localhost")  # for CORS rule
 DATABASE_URL = os.getenv("DATABASE_URL", "postgresql+psycopg2://postgres:password@localhost:5432/tastemate")
 REDIS_URL = os.getenv("REDIS_URL", "redis://localhost:6379")
@@ -46,6 +47,7 @@ ACCESS_TOKEN_EXPIRE_MINUTES = env_int("ACCESS_TOKEN_EXPIRE_MINUTES", (1 * 60))  
 REFRESH_TOKEN_EXPIRE_MINUTES = env_int("REFRESH_TOKEN_EXPIRE_MINUTES", (24 * 60) * 90)  # 90 days
 MAX_IMAGE_SIZE = env_int("MAX_IMAGE_SIZE", 10) * 1024 * 1024
 MAX_IMAGES_PER_RECIPE = env_int("MAX_IMAGES_PER_RECIPE", 10)
+SIGNUP_CODE_DIGITS = env_int("SIGNUP_CODE_DIGITS", 6)
 
 limiter = Limiter(key_func=get_remote_address, enabled=LIMITER_ENABLED)
 

@@ -3,11 +3,11 @@ Liebe/r ${PERSON_NAME},
 willkommen bei TasteMate! 🎉
 
 Du hast dich registriert, und wir freuen uns, dich bald als Nutzer begrüßen zu dürfen.
-Dein Konto wird erst aktiviert, sobald du ein Passwort festgelegt hast.
+Dein Konto wird erst aktiviert, wenn du deine E-Mail bestätigt hast.
 
-Du hast ${TIMER} Minuten, um dein Passwort zu setzen. Danach verfällt der Link.
+Du hast ${TIMER} Minuten, um deine E-Mail zu bestätigen. Danach musst du erneut deine Daten angeben.
 
-Um dein Passwort zu setzen und dein Konto zu aktivieren, klicke bitte hier:
-${LINK}
+Um deine E-Mail zu verifizieren und dein Konto zu aktivieren, gebe diesen Code ein:
+${CODE}
 
 Falls du diese Registrierung nicht initiiert hast, ignoriere diese E-Mail einfach.

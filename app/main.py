@@ -5,14 +5,14 @@ from typing import Any, AsyncGenerator
 import redis.asyncio as aioredis
 from alembic import command
 from alembic.config import Config
-from fastapi import FastAPI
+from fastapi import FastAPI, Header, HTTPException, Depends
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.openapi.utils import get_openapi
 from starlette import status
 from starlette.responses import RedirectResponse
 
 from app.database.models import create_all_tables
-from app.dependencies import PROJECT_NAME, FRONTEND_URL, get_logger, REDIS_PASSWORD, REDIS_URL
+from app.dependencies import PROJECT_NAME, FRONTEND_URL, get_logger, REDIS_PASSWORD, REDIS_URL, API_KEY
 from app.routers.admin import router as admin_router
 from app.routers.auth import router as auth_router
 from app.routers.auth.password import router as password_router
@@ -109,9 +109,14 @@ async def lifespan(app: FastAPI) -> AsyncGenerator[None, Any]:
         lifespan_logger.info("Redis connection closed")
 
 
-# INIT APP
+# require api key
+def verify_api_key(x_api_key: str = Header(...)) -> None:
+    if x_api_key != API_KEY:
+        raise HTTPException(status_code=401, detail="Invalid API key")
 
-app = FastAPI(lifespan=lifespan)
+
+# INIT APP
+app = FastAPI(lifespan=lifespan, dependencies=[Depends(verify_api_key)])
 
 app.add_middleware(
     CORSMiddleware,
@@ -143,6 +148,7 @@ app.include_router(admin_router)
     "/",
     summary="The Api Docs",
     tags=["other"],
+    dependencies=[],
     description="This directly links to this api documentation",
     responses={
         status.HTTP_303_SEE_OTHER: {

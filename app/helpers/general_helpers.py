@@ -1,4 +1,5 @@
 import os
+import random
 import smtplib
 from email.header import Header as EmailHeader
 from email.mime.multipart import MIMEMultipart
@@ -76,3 +77,9 @@ async def send_email(template_name: str, recipient: str, subject: str, sender_ti
 def read_email_template(file_name: str) -> str:
     with open(f"app/assets/mail/{file_name}", "r", encoding="utf-8") as template_file:
         return template_file.read()
+
+
+def random_ndigit_int(n: int) -> int:
+    # allow leading zeros
+    digits = "".join(random.choice("0123456789") for _ in range(n))
+    return int(digits)
