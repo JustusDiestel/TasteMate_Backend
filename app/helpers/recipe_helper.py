@@ -2,6 +2,7 @@ from datetime import datetime
 from typing import List, Optional, Annotated
 
 from annotated_types import Ge, Le, Gt
+from fastapi import Query
 from pydantic import (
     BaseModel,
     StringConstraints,
@@ -98,10 +99,10 @@ class LikeHistory(BaseModel):
 
 
 class RecipeSearchRequest(BaseModel):
-    keywords: Optional[str] = None
-    tags: Optional[List[str]] = None
-    ingredients: Optional[List[str]] = None
-    total_Likes: Optional[int] = None
+    keywords: Annotated[str | None, Query()] = None
+    tags: Annotated[List[str] | None, Query()] = None
+    ingredients: Annotated[List[str] | None, Query()] = None
+    total_Likes: Annotated[int | None, Query()] = None
 
 
 class LikeFeed(BaseModel):
