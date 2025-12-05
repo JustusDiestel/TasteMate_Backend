@@ -26,7 +26,7 @@ from ...helpers.recipe_helper import RecipeIdResponse, RecipeCreate, TagCreate, 
     ),
     responses={
         status.HTTP_409_CONFLICT: {
-            "description": "Recipe with same title already exists",
+            "description": "Duplication error",
         },
         status.HTTP_422_UNPROCESSABLE_CONTENT: {
             "description": "Invalid recipe data (missing or malformed fields)",
@@ -40,16 +40,6 @@ async def add_recipe(
     request: Request,
     user: user_dep,
 ) -> RecipeIdResponse:
-    # --- check if recipe already exists ---
-    existing_recipe = session.scalar(
-        select(RecipeDB).where(RecipeDB.title == recipe_data.title).where(RecipeDB.user_id == user.id)
-    )
-    if existing_recipe:
-        raise HTTPException(
-            status_code=status.HTTP_409_CONFLICT,
-            detail="Recipe with this title already exists.",
-        )
-
     # --- create new recipe ---
     recipe = RecipeDB(
         user_id=user.id,

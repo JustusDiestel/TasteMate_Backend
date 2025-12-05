@@ -1,17 +1,23 @@
-from starlette.requests import Request
-from fastapi import HTTPException
+import enum
 
+from fastapi import HTTPException
 from sqlmodel import select
 from starlette import status
+from starlette.requests import Request
 
 from app.database.models import RecipeLikeDislikeDB, LikeStatus
 from app.helpers.recipe_helper import LikeResponse
-
 from . import router
 from ...database.models import SessionDep
 from ...dependencies import limiter
 from ...helpers.auth_helpers import user_dep
 from ...helpers.recipe_helper import LikeHistory
+
+
+class LikeFilter(enum.Enum):
+    LIKE = "like"
+    DISLIKE = "dislike"
+    ALL = "all"
 
 
 @router.get(
@@ -23,19 +29,31 @@ from ...helpers.recipe_helper import LikeHistory
 )
 @limiter.limit("60/minute")
 async def get_user_like_history(
-    user: user_dep, request: Request, session: SessionDep, page: int = 1, limit: int = 10
+        user: user_dep, request: Request, session: SessionDep, page: int = 1, limit: int = 10,
+        like_filter: LikeFilter = LikeFilter.ALL
 ) -> LikeHistory:
 
     # calculate offest
     offset = (page - 1) * limit
 
-    user_history = session.exec(
-        select(RecipeLikeDislikeDB)
-        .where(RecipeLikeDislikeDB.user_id == user.id)
-        .order_by(RecipeLikeDislikeDB.changed_at.desc())  # type: ignore[attr-defined]
-        .offset(offset)
-        .limit(limit)
-    ).all()
+    if like_filter == LikeFilter.ALL:
+        user_history = session.exec(
+            select(RecipeLikeDislikeDB)
+            .where(RecipeLikeDislikeDB.user_id == user.id)
+            .order_by(RecipeLikeDislikeDB.changed_at.desc())  # type: ignore[attr-defined]
+            .offset(offset)
+            .limit(limit)
+        ).all()
+    else:
+        user_history = session.exec(
+            select(RecipeLikeDislikeDB)
+            .where(RecipeLikeDislikeDB.user_id == user.id)
+            .where(RecipeLikeDislikeDB.like_status ==
+                   (LikeStatus.LIKE if like_filter == LikeFilter.LIKE else LikeStatus.DISLIKE))
+            .order_by(RecipeLikeDislikeDB.changed_at.desc())  # type: ignore[attr-defined]
+            .offset(offset)
+            .limit(limit)
+        ).all()
 
     while not user_history and page > 1:
         page -= 1
