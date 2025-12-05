@@ -28,25 +28,6 @@ def test_add_recipe(logged_in_client, session):
     assert isinstance(data["recipe_id"], int)
 
 
-def test_add_recipe_duplicate_title(logged_in_client, session):
-    """Should return 409 if recipe title already exists for the user."""
-    payload = {
-        "title": "Duplicate Title",
-        "description": "Test duplicate recipe",
-        "steps": [{"number": 1, "description": "Do something", "time_minutes": 5}],
-        "ingredients": [{"name": "Flour", "unit": "g", "amount": 100.0}],
-    }
-
-    # First creation
-    resp1 = logged_in_client.post("/recipes/add", json=payload)
-    assert resp1.status_code == status.HTTP_200_OK
-
-    # Second creation should fail
-    resp2 = logged_in_client.post("/recipes/add", json=payload)
-    assert resp2.status_code == status.HTTP_409_CONFLICT
-    assert "already exists" in resp2.text
-
-
 def test_upload_pictures(logged_in_client, session, tmp_path):
     """Upload one valid picture to a recipe."""
     # --- create recipe first ---

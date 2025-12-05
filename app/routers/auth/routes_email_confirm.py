@@ -26,6 +26,9 @@ class EmailConfirmFormData(BaseModel):
     summary="Confirm Email",
     description="Confirm E-Mail by entering Code. This will create your account",
     responses={
+        status.HTTP_403_FORBIDDEN: {
+            "description": "Code invalid",
+        },
         status.HTTP_404_NOT_FOUND: {
             "description": "Token not Found",
         },
@@ -34,7 +37,7 @@ class EmailConfirmFormData(BaseModel):
         },
     },
 )
-@limiter.limit("1/minute")
+@limiter.limit("30/minute")
 async def request_confirm_email(
         form: Annotated[EmailConfirmFormData, Form()], request: Request, session: SessionDep, redis_client: RedisDep
 ) -> SimpleMessage:
@@ -50,7 +53,7 @@ async def request_confirm_email(
     password = data["password"]
 
     if str(code).strip() != str(form.code).strip():
-        raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="Code does not match")
+        raise HTTPException(status_code=403, detail="Code does not match")
 
     if get_user_by_email(email, session):
         raise HTTPException(status_code=409, detail="Email wird schon verwendet")
