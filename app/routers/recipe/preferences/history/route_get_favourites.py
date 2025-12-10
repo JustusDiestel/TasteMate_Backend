@@ -10,8 +10,8 @@ from . import router
 
 @router.get(
     "/favourites",
-    tags=["recipe"],
-    summary=("Get all liked recipes with titel, pictures and tags"),
+    tags=["history"],
+    summary="Get all liked recipes with title, pictures and tags",
     description="Returns a list of all recipes liked by the current user, including title, preview image, "
                 "tags, and a short description.",
 )
