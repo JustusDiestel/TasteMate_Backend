@@ -83,7 +83,7 @@ class FavoriteRecipePreview(BaseModel):
 class RecipePreview(BaseModel):
     id: int
     title: str
-    image_url: str | None
+    image_url: str | None = None
     tags: list[str]
     short_description: str | None = None
 
