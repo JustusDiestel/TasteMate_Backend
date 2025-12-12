@@ -4,7 +4,7 @@ from starlette import status
 
 from app.database.models import RecipeDB, SessionDep, RecipeLikeDislikeDB, LikeStatus
 from app.helpers.auth_helpers import user_dep
-from app.helpers.recipe_helper import RecipeDetail, IngredientCreate, StepCreate, TagCreate
+from app.helpers.recipe_helper import RecipeDetail, IngredientCreate, StepCreate, TagCreate, PictureIdResponse
 from . import router
 
 
@@ -63,6 +63,13 @@ def build_recipe_detail(session: Session, recipe_id: int) -> RecipeDetail:
         for t in recipe.tags
     ]
 
+    images = [
+        PictureIdResponse(
+            picture_id=pic.id if pic.id else -1,
+        )
+        for pic in recipe.pictures
+    ]
+
     assert recipe.id is not None
     like_count = get_like_count(session, recipe.id)
 
@@ -75,4 +82,5 @@ def build_recipe_detail(session: Session, recipe_id: int) -> RecipeDetail:
         ingredients=ingredients,
         steps=steps,
         likes=like_count,
+        images=images
     )

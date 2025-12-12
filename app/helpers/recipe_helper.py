@@ -71,6 +71,7 @@ class RecipeDetail(BaseModel):
     ingredients: List[IngredientCreate]
     tags: Optional[List[TagCreate]] = None
     likes: int
+    images: List[PictureIdResponse]
 
 
 class FavoriteRecipePreview(BaseModel):
