@@ -29,7 +29,8 @@ async def get_swipe_feed(user: user_dep, request: Request, session: SessionDep, 
     # select all recipes the user hasnt liked
     query = select(RecipeDB)
     if liked_recipe_ids:
-        query = query.where(RecipeDB.id.not_in(liked_recipe_ids))  # type: ignore[union-attr]
+        query = query.where(RecipeDB.id.not_in(liked_recipe_ids)).where(
+            RecipeDB.user_id != user.id)  # type: ignore[union-attr]
 
     unliked_recipes = list(session.exec(query.limit(limit)))
 
