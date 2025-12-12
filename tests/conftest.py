@@ -128,6 +128,15 @@ def test_user(session):
         role=UserRole.USER,
     )
     session.add(user)
+
+    user_2 = UserDB(
+        email="test2@example.com",
+        name="testuser2",
+        password="fakehash2",
+        role=UserRole.USER,
+    )
+    session.add(user_2)
+
     session.commit()
     session.refresh(user)
     return user
