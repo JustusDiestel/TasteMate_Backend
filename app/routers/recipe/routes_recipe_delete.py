@@ -7,7 +7,7 @@ from starlette import status
 from starlette.exceptions import HTTPException
 from starlette.requests import Request
 
-from app.database.models import SessionDep, RecipeDB
+from app.database.models import SessionDep, RecipeDB, RecipeLikeDislikeDB
 from app.dependencies import PROJECT_NAME, limiter
 from app.helpers.auth_helpers import user_dep
 from app.helpers.general_helpers import SimpleMessage
@@ -47,6 +47,11 @@ async def delete_recipe(
             session.delete(ing)
         for pic in recipe.pictures:
             session.delete(pic)
+
+        # delete all likes/dislikes associated with the recipe
+        likes = session.exec(select(RecipeLikeDislikeDB).where(RecipeLikeDislikeDB.recipe_id == recipe_id)).fetchall()
+        for like in likes:
+            session.delete(like)
 
         session.delete(recipe)
         session.commit()
