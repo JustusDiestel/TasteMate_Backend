@@ -29,8 +29,12 @@ class LikeFilter(enum.Enum):
 )
 @limiter.limit("60/minute")
 async def get_user_like_history(
-        user: user_dep, request: Request, session: SessionDep, page: int = 1, limit: int = 10,
-        like_filter: LikeFilter = LikeFilter.ALL
+        user: user_dep,
+        request: Request,
+        session: SessionDep,
+        page: int = 1,
+        limit: int = 10,
+        like_filter: LikeFilter = LikeFilter.ALL,
 ) -> LikeHistory:
 
     # calculate offest
@@ -48,8 +52,10 @@ async def get_user_like_history(
         user_history = session.exec(
             select(RecipeLikeDislikeDB)
             .where(RecipeLikeDislikeDB.user_id == user.id)
-            .where(RecipeLikeDislikeDB.like_status ==
-                   (LikeStatus.LIKE if like_filter == LikeFilter.LIKE else LikeStatus.DISLIKE))
+            .where(
+                RecipeLikeDislikeDB.like_status
+                == (LikeStatus.LIKE if like_filter == LikeFilter.LIKE else LikeStatus.DISLIKE)
+            )
             .order_by(RecipeLikeDislikeDB.changed_at.desc())  # type: ignore[attr-defined]
             .offset(offset)
             .limit(limit)
