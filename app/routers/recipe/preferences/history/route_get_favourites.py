@@ -16,7 +16,10 @@ from . import router
                 "tags, and a short description.",
 )
 async def get_favorites(
-        session: SessionDep, user: user_dep, limit: int = 20, offset: int = 0
+        session: SessionDep,
+        user: user_dep,
+        limit: int = 20,
+        offset: int = 0,
         # wie viele pro Seite  # ab welchem Eintrag
 ) -> List[RecipePreview]:
     stmt = (
