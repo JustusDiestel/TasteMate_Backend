@@ -8,8 +8,9 @@ from app.database.models import RecipeDB, RecipeLikeDislikeDB, LikeStatus
 @pytest.fixture
 def sample_recipes(session: Session, test_user):
     """Erstellt mehrere Beispielrezepte, die dem Testuser gehören."""
-    recipes = [RecipeDB(title=f"Recipe {i}", description=f"Desc {i}",
-                        user_id=test_user.user_id + 1) for i in range(1, 8)]
+    recipes = [
+        RecipeDB(title=f"Recipe {i}", description=f"Desc {i}", user_id=test_user.user_id + 1) for i in range(1, 8)
+    ]
     session.add_all(recipes)
     session.commit()
     return recipes

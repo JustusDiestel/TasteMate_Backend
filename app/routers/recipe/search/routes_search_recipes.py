@@ -43,7 +43,7 @@ def search_query_params(
     responses={
         status.HTTP_404_NOT_FOUND: {"description": "Recipe not found"},
         status.HTTP_400_BAD_REQUEST: {"description": "At least one keyword or tag or ingredient must be specified."},
-    }
+    },
 )
 @limiter.limit("60/minute")
 async def search_recipes(
@@ -77,8 +77,10 @@ async def search_recipes(
         )
 
     else:
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST,
-                            detail="At least one keyword or tag or ingredient must be specified.")
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="At least one keyword or tag or ingredient must be specified.",
+        )
 
     recipes = session.exec(stmt).all()
 

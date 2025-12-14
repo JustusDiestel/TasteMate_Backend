@@ -119,9 +119,7 @@ def patch_openapi(app: FastAPI) -> None:
         ]
 
         # ----- logo -----
-        openapi_schema["info"]["x-logo"] = {
-            "url": "https://fastapi.tiangolo.com/img/logo-margin/logo-teal.png"
-        }
+        openapi_schema["info"]["x-logo"] = {"url": "https://fastapi.tiangolo.com/img/logo-margin/logo-teal.png"}
 
         app.openapi_schema = openapi_schema
         return app.openapi_schema
