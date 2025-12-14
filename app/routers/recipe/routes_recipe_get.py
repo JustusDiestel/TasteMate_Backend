@@ -82,5 +82,5 @@ def build_recipe_detail(session: Session, recipe_id: int) -> RecipeDetail:
         ingredients=ingredients,
         steps=steps,
         likes=like_count,
-        images=images
+        images=images,
     )
