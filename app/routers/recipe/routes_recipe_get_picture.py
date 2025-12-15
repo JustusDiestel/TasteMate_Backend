@@ -18,7 +18,7 @@ from . import router
     summary="Get a recipe picture",
     description=(
         "Retrieve a specific picture belonging to a recipe. "
-        "Only accessible if the recipe and picture exist and belong to the logged-in user."
+        "Only accessible if the recipe and picture exist"
     ),
     responses={
         status.HTTP_200_OK: {"content": {"image/*": {}}},
@@ -34,7 +34,7 @@ async def get_recipe_picture(
     user: user_dep,
 ) -> FileResponse:
     # --- check recipe ownership ---
-    recipe = session.scalar(select(RecipeDB).where(RecipeDB.id == recipe_id, RecipeDB.user_id == user.id))
+    recipe = session.scalar(select(RecipeDB).where(RecipeDB.id == recipe_id))
     if not recipe:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Recipe not found")
 
