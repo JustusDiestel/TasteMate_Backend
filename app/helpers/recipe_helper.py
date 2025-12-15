@@ -71,6 +71,7 @@ class RecipeDetail(BaseModel):
     ingredients: List[IngredientCreate]
     tags: Optional[List[TagCreate]] = None
     likes: int
+    images: List[PictureIdResponse]
 
 
 class FavoriteRecipePreview(BaseModel):
@@ -83,7 +84,7 @@ class FavoriteRecipePreview(BaseModel):
 class RecipePreview(BaseModel):
     id: int
     title: str
-    image_url: str | None
+    image_url: str | None = None
     tags: list[str]
     short_description: str | None = None
 
